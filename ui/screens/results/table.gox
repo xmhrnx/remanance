@@ -1,0 +1,65 @@
+package results
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/components"
+	"github.com/xmhrnx/remanance/ui/screens/shared"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+func (r *Results) filters() []giode.Element {
+	filters := make([]giode.Element, len(r.cats))
+	for i, c := range r.cats {
+		filters[i] = <c.View props={r.m.Filter.Category == categories[i].value} />
+	}
+	return filters
+}
+
+func (r *Results) toolbar(compact bool) giode.Element {
+	return <stack style={{Width: "fill", Gap: theme.S3, Padding: giode.Inset{Top: theme.S4, Left: theme.S5, Right: theme.S5, Bottom: theme.S3}}}>
+		       <row style={{Width: "fill", Gap: theme.S3, Align: "center", Wrap: "nowrap"}}>
+			       <visible if={compact && r.m.Folder != nil && r.m.Folder.Parent != nil}>{r.up}</visible>
+			       <box style={{FlexGrow: 1}}>
+				       <components.Breadcrumb props={r.m.Folder, r.m.OpenFolder} />
+			       </box>
+			       <visible if={!compact}>
+				       {r.show}
+				       <box style={{Width: 200}}>{r.search}</box>
+			       </visible>
+		       </row>
+		       <visible if={compact}>
+			       <row style={{Width: "fill", Gap: theme.S2, Align: "center", Wrap: "nowrap"}}>
+				       <box style={{FlexGrow: 1}}>{r.search}</box>
+				       <box style={{Width: 168}}>{r.sort}</box>
+			       </row>
+		       </visible>
+		       <row style={{Width: "fill", Gap: theme.S2, Align: "center"}}>
+			       <visible if={compact}>{r.show}</visible>
+			       {...r.filters()}
+		       </row>
+	       </stack>
+}
+
+func (r *Results) table(compact bool) giode.Element {
+	count := len(r.m.Rows())
+	return <stack style={{Width: "fill", Height: "fill"}}>
+		       <r.toolbar compact={compact} />
+		       <visible if={!compact}>
+			       <box style={{Width: "fill", BorderWidth: 1, BorderColor: theme.Hairline()}}>
+				       <components.FileHeader props={r.checkAll, r.m.Order, r.m.SortBy} />
+			       </box>
+		       </visible>
+		       <visible if={r.m.Searching() && count > 0}>
+			       <box style={{Padding: giode.SymmetricInset(theme.S5, 6)}}>
+				       <text style={theme.Caption()}>{locales.T("results.matches", "matches", shared.Count(count, "match"))}</text>
+			       </box>
+		       </visible>
+		       <box style={{Width: "fill", FlexGrow: 1}}>
+			       <visible if={count == 0}>
+				       <r.empty />
+			       </visible>
+			       <visible if={count > 0}>{r.list}</visible>
+		       </box>
+	       </stack>
+}

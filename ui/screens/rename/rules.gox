@@ -1,0 +1,50 @@
+package rename
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/components"
+	"github.com/xmhrnx/remanance/ui/screens/shared"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+func (r *Rename) rulesView() giode.Element {
+	label := theme.Caption().With(giode.Styles{FontWeight: giode.FontWeightMedium})
+	return <stack style={{Width: "fill", Gap: theme.S5, Padding: giode.UniformInset(theme.S4)}}>
+		       <visible if={r.m.Rename.PlanErr != nil}>
+			       <components.Banner props={"alert", "theme.danger", r.m.Rename.PlanErr.Error(), nil} />
+		       </visible>
+		       <shared.Section props={locales.T("rename.pattern")}>
+			       {r.pattern}
+			       <row style={{Width: "fill", Gap: 6}}>{...r.chips}</row>
+			       <row style={{Width: "fill", Gap: theme.S3, Align: "center", Wrap: "nowrap"}}>
+				       <text style={label}>{locales.T("rename.numbers_start_at")}</text>
+				       <box style={{Width: 72}}>{r.start}</box>
+				       <text style={label}>by</text>
+				       <box style={{Width: 60}}>{r.step}</box>
+			       </row>
+			       <text props={"{date} is when a photo was taken, or when the file last changed. Use {date:2006-01-02 15.04} to set its layout."} style={theme.Caption().With(giode.Styles{FontSize: 11.5})} />
+		       </shared.Section>
+		       <shared.Section props={locales.T("rename.find_and_replace")}>
+			       {r.find}
+			       {r.replace}
+			       {r.regexp}
+			       {r.matchCase}
+			       {r.withExt}
+		       </shared.Section>
+		       <shared.Section props={locales.T("rename.case_and_extension")}>
+			       {r.caseSel}
+			       <row style={{Width: "fill", Gap: theme.S2, Align: "center", Wrap: "nowrap"}}>
+				       {r.extSel}
+				       <visible if={r.extSel.Selected() == 2}>
+					       <box style={{Width: 110}}>{r.ext}</box>
+				       </visible>
+			       </row>
+		       </shared.Section>
+		       <shared.Section props={locales.T("rename.files")}>
+			       {r.recursive}
+			       {r.order}
+		       </shared.Section>
+		       {r.reset}
+	       </stack>
+}

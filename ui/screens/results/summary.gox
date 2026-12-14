@@ -1,0 +1,32 @@
+package results
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/engine/disk"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/components"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+// summary is the line along the top: what was scanned and what was found.
+func (r *Results) summary(compact bool) giode.Element {
+	gone := disk.IsGone(r.m.ScanErr)
+	pad := giode.SymmetricInset(theme.S5, theme.S3)
+	if compact {
+		pad = giode.SymmetricInset(theme.S3, theme.S2)
+	}
+	return <row style={{Width: "fill", Gap: theme.S4, Align: "center", Wrap: "nowrap",
+		       Padding: pad, BorderWidth: 1, BorderColor: "theme.border", Background: "theme.background"}}>
+		       {r.newScan}
+		       <stack style={{Gap: 2, FlexGrow: 1}}>
+			       <text style={theme.Heading().With(giode.Styles{TextOverflow: giode.TextOverflowEllipsis})}>{r.m.SourceName()}</text>
+			       <text style={theme.Caption().With(giode.Styles{FontWeight: giode.FontWeightNormal})}>{r.facts()}</text>
+		       </stack>
+		       <visible if={gone}>
+			       <components.Tag props={locales.T("results.drive_disconnected"), "theme.danger"} />
+		       </visible>
+		       <visible if={!gone && r.m.ScanErr != nil}>
+			       <components.Tag props={locales.T("results.stopped_early"), "theme.warning"} />
+		       </visible>
+	       </row>
+}

@@ -1,0 +1,60 @@
+package results
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/engine/fsys"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/components"
+	"github.com/xmhrnx/remanance/ui/icons"
+	"github.com/xmhrnx/remanance/ui/model"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+func (r *Results) treeRow(tn giode.TreeNode, s giode.TreeRowState) giode.Element {
+	n := tn.(*model.Node)
+	icon, color := "folder", giode.Mix("theme.text", "theme.surface", 0.55)
+	if n.Entry.State != fsys.Existing {
+		color = "theme.primary"
+	}
+	title := theme.Body().With(giode.Styles{FontSize: 13, TextOverflow: giode.TextOverflowEllipsis})
+	if s.Selected {
+		title.Color = "theme.text"
+		title.FontWeight = giode.FontWeightMedium
+	}
+	switch n.Kind {
+	case model.KindVolume:
+		icon, color = "drive", "theme.text"
+		title.FontWeight = giode.FontWeightSemiBold
+	case model.KindLost:
+		icon, color = "ghost", "theme.accent"
+	case model.KindCarved:
+		icon, color = "sparkle", "theme.info"
+		title.FontWeight = giode.FontWeightSemiBold
+	}
+	return <row style={{Width: "fill", Height: "fill", Gap: theme.S2, Align: "center", Wrap: "nowrap", Padding: giode.Inset{Right: theme.S2}}}>
+		       <icons.Icon props={icon, 16, color} />
+		       <box style={{FlexGrow: 1}}>
+			       <text style={title}>{n.Title}</text>
+		       </box>
+		       <visible if={n.Kind == model.KindVolume && n.Lost}>
+			       <components.Tag props={locales.T("results.lost"), "theme.primary"} />
+		       </visible>
+	       </row>
+}
+
+func (r *Results) row(i int) giode.Element {
+	rows := r.m.Rows()
+	if i >= len(rows) {
+		return <box />
+	}
+	e := rows[i]
+	compact := giode.Compact()
+	return <components.KeyedPressable
+		       props={"row", e}
+		       content={func(s giode.PressState) giode.Element {
+			       return <components.FileRow props={e, r.m.IsChecked(e), r.m.Preview == e, compact, s} />
+		       }}
+		       onClick={r.clickRow(e, compact)}
+		       label={e.Name}
+	       />
+}

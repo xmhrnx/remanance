@@ -1,0 +1,13 @@
+package components
+
+import "github.com/xmhrnx/giode/v2"
+
+// KeyedPressable preserves input state as rows move. Bind Content and
+// OnClick each frame so they see the current item, including after a rescan.
+func KeyedPressable(scope string, key any) *giode.PressableElement {
+	return giode.Keyed(scope, key, func() *giode.PressableElement {
+		return <pressable content={emptyContent} />
+	})
+}
+
+func emptyContent(giode.PressState) giode.Element { return nil }

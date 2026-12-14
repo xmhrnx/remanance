@@ -1,0 +1,20 @@
+package dupes
+
+import "github.com/xmhrnx/giode/v2"
+
+// View lays out the screen.
+func (d *Dupes) View() giode.Element {
+	st := &d.m.Dupes
+	return <stack style={{Width: "fill", Height: "fill"}}>
+		       <box style={{Width: "fill", FlexGrow: 1}}>
+			       <visible if={st.Running}>
+				       <d.running />
+			       </visible>
+			       <visible if={!st.Running && st.Groups != nil}>
+				       <d.results />
+			       </visible>
+			       <visible if={!st.Running && st.Groups == nil}>{d.intro}</visible>
+		       </box>
+		       <d.confirm.View />
+	       </stack>
+}

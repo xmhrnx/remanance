@@ -1,0 +1,18 @@
+package cleanup
+
+import "github.com/xmhrnx/giode/v2"
+
+// View starts the search when this tool first appears.
+func (c *Cleanup) View() giode.Element {
+	st := &c.m.Clean
+	if !st.Looked {
+		c.m.FindCleanup()
+	}
+	return <stack style={{Width: "fill", Height: "fill"}}>
+		       <box style={{Width: "fill", FlexGrow: 1}}>{c.scroll}</box>
+		       <visible if={!st.Looking && len(st.Groups) > 0}>
+			       <c.foot />
+		       </visible>
+		       <c.confirm.View />
+	       </stack>
+}

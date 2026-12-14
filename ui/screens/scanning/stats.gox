@@ -1,0 +1,40 @@
+package scanning
+
+import (
+	"fmt"
+
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/components"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+func (s *Scanning) stats(compact bool) giode.Element {
+	p := s.m.Progress
+	files := <components.Stat props={"file", "theme.text", fmt.Sprint(p.Files), locales.T("scanning.files_in_file_systems")} />
+	deleted := <components.Stat props={"ghost", "theme.primary", fmt.Sprint(p.Deleted), locales.T("scanning.deleted")} />
+	carved := <components.Stat props={"sparkle", "theme.info", fmt.Sprint(p.Carved), locales.T("scanning.found_by_signature")} />
+	vols := <components.Stat props={"layers", "theme.accent", fmt.Sprint(p.Partitions), locales.T("scanning.partitions")} />
+	if compact {
+		return <stack style={{Width: "fill", Gap: theme.S3}}>
+			       <statRow>
+				       {files}
+				       {deleted}
+			       </statRow>
+			       <statRow>
+				       {carved}
+				       {vols}
+			       </statRow>
+		       </stack>
+	}
+	return <statRow>
+		       {files}
+		       {deleted}
+		       {carved}
+		       {vols}
+	       </statRow>
+}
+
+func statRow(children ...giode.Element) giode.Element {
+	return <row style={{Width: "fill", Gap: theme.S3, Wrap: "nowrap"}}>{...children}</row>
+}

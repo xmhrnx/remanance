@@ -1,0 +1,23 @@
+package shell
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/ui/components"
+	"github.com/xmhrnx/remanance/ui/model"
+)
+
+// Share the pressable between both layouts so it keeps keyboard focus on resize.
+func (s *Shell) initNavigation() {
+	for _, tool := range model.Tools {
+		content := func(state giode.PressState) giode.Element {
+			active := s.m.Tool == tool.Tool
+			if giode.Compact() {
+				return <components.TabBarItem props={tool, active, state} />
+			}
+			return <components.NavRailItem props={tool, active, state} />
+		}
+		item := <pressable content={content} onClick={s.selectTool(tool.Tool)} label={tool.Label} />
+		s.rail = append(s.rail, item)
+		s.tabs = append(s.tabs, <box style={{FlexGrow: 1}}>{item}</box>)
+	}
+}

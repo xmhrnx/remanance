@@ -1,0 +1,23 @@
+package preview
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/ui/components"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+// View shows the photo at path size dp square, loading it if needed.
+func (t *Thumbs) View(path string, size int) giode.Element {
+	img, ready := t.lookup(path)
+	return <box style={{Width: size, Height: size, BorderRadius: theme.RadiusSmall, Background: theme.Sunken(), Overflow: "hidden", Align: "center", Justify: "center"}}>
+		       <visible if={img != nil}>
+			       <image image={img} style={{Width: "fill", Height: "fill", Fit: "cover"}} />
+		       </visible>
+		       <visible if={!ready}>
+			       <Spinner style={{Width: 14, Height: 14, Color: "theme.muted"}} />
+		       </visible>
+		       <visible if={ready && img == nil}>
+			       <components.FileIconNamed props={path, size/2} />
+		       </visible>
+	       </box>
+}

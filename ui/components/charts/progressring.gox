@@ -1,0 +1,17 @@
+package charts
+
+import "github.com/xmhrnx/giode/v2"
+
+// View draws the ring size dp across with center inside it. Active
+// keeps a slow sweep going while the fraction is still unknown.
+func (r *ProgressRing) View(fraction float64, size int, active bool, center giode.Element) giode.Element {
+	return <box style={{
+		       Width: size, Height: size, Align: "center", Justify: "center",
+		       FlexDirection: "column", Position: "relative",
+	       }}>
+		       {center}
+		       <box style={{Position: "absolute", Left: giode.Flush, Top: giode.Flush}}>
+			       <raw fn={r.draw(fraction, size, active)} />
+		       </box>
+	       </box>
+}

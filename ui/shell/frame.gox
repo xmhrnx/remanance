@@ -1,0 +1,64 @@
+package shell
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/components"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+func (s *Shell) initTitleBar(app *giode.App) {
+	s.mode = <components.IconAction icon={modeIcon()} label={locales.T("shell.switch_between_light_and_dark")} onClick={toggleMode} />
+	s.bar = <titleBar
+		        window={app}
+		        title=""
+		        style={{Background: "theme.background", Height: 44, BorderWidth: 1, BorderColor: "theme.border"}}
+		        icon={<box style={{Padding: giode.Inset{Left: theme.S2}}}>
+			              <components.Brand />
+		              </box>}
+		        variant={titleBarVariant()}
+	        >
+		        <trailing>{s.mode}</trailing>
+	        </titleBar>
+}
+
+func (s *Shell) titleBar() giode.Element {
+	s.mode.Icon(<icon style={{Width: 18, Height: 18}}>{modeIcon()}</icon>)
+	return s.bar
+}
+
+// View lays out the title bar and the current page.
+func (s *Shell) View() giode.Element {
+	page := s.page()
+	return <stack style={{Width: -1, Height: -1, Background: "theme.background"}}>
+		       <visible if={Desktop && !s.m.App.Fullscreen()}>
+			       <s.titleBar />
+		       </visible>
+		       <box style={{Width: -1, FlexGrow: 1}}>
+			       <responsive>
+				       <breakpoint maxWidth={760} name="compact">
+					       <stack style={{Width: -1, Height: -1}}>
+						       <box style={{Width: -1, FlexGrow: 1}}>
+							       <page />
+						       </box>
+						       <box style={{Width: -1, Height: 1, Background: "theme.border"}} />
+						       <row style={{Width: -1, Wrap: "nowrap", Padding: giode.UniformInset(theme.S1), Background: "theme.surface"}}>
+							       {...s.tabs}
+						       </row>
+					       </stack>
+				       </breakpoint>
+				       <breakpoint>
+					       <row style={{Width: -1, Height: -1, Wrap: "nowrap"}}>
+						       <stack style={{Width: components.NavRailWidth, Height: -1, Gap: theme.S1, Padding: giode.SymmetricInset(theme.S2, theme.S4), Background: "theme.background"}}>
+							       {...s.rail}
+						       </stack>
+						       <box style={{Width: 1, Height: -1, Background: "theme.border"}} />
+						       <box style={{FlexGrow: 1, Height: -1}}>
+							       <page />
+						       </box>
+					       </row>
+				       </breakpoint>
+			       </responsive>
+		       </box>
+	       </stack>
+}

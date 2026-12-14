@@ -1,0 +1,23 @@
+package drives
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/components"
+	"github.com/xmhrnx/remanance/ui/model"
+	"github.com/xmhrnx/remanance/ui/screens/shared"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+// NewDrives builds the drive list.
+func NewDrives(m *model.Model) *Drives {
+	d := &Drives{m: m}
+	d.mode = <Input.Segmented props={locales.T("drives.quick_scan"), locales.T("drives.deep_scan")} styles={shared.SegmentStyles().With(giode.Styles{Width: 280})} />
+	d.start = <components.PrimaryButton props={locales.T("drives.start_scan"), "search"} onClick={d.startScan} />
+	d.refresh = <components.IconAction props={"refresh", locales.T("drives.refresh_the_drive_list")} onClick={m.LoadDrives} />
+	d.password = <Input.Text props={locales.T("drives.backup_password")} style={{FontSize: 13, Padding: "8 10", BorderRadius: theme.Radius}} password={true} submit={func(string) { d.unlockBackup() }} />
+	d.unlock = <components.PrimaryButton props={locales.T("drives.unlock"), "lock"} onClick={d.unlockBackup} />
+	d.elevate = <components.SecondaryButton props={locales.T("drives.restart_as_administrator"), "shield"} onClick={d.restartElevated} />
+	d.view = <Scroll props={d.content} style={{ScrollBar: giode.ScrollBar{AutoHide: true}}} />
+	return d
+}

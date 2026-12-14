@@ -1,0 +1,58 @@
+package drives
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/components"
+	"github.com/xmhrnx/remanance/ui/platform"
+	"github.com/xmhrnx/remanance/ui/screens/shared"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+func (d *Drives) content() giode.Element {
+	compact := giode.Compact()
+	return <shared.Page compact={compact}>
+		       <stack style={{Gap: theme.S2}}>
+			       <text style={theme.Hero()}>{locales.T("drives.choose_where_to_look")}</text>
+			       <box style={{MaxWidth: 620}}>
+				       <text style={theme.Secondary().With(giode.Styles{FontSize: 14, LineHeight: 21})}>{locales.T("drives.datadoc_reads_the_drive_without_changing")}</text>
+			       </box>
+		       </stack>
+		       <d.notices />
+		       <d.section title={locales.T("drives.drives")} action={d.refresh}>
+			       <d.driveCards compact={compact} />
+		       </d.section>
+		       <d.partSection compact={compact} />
+		       <d.section title={locales.T("drives.disk_images")} action={nil}>
+			       <d.imageCards compact={compact} />
+		       </d.section>
+		       <visible if={platform.ReadsBackups}>
+			       <d.backupSection compact={compact} />
+		       </visible>
+	       </shared.Page>
+}
+
+func (d *Drives) notices() giode.Element {
+	return <stack style={{Gap: theme.S3}}>
+		       <visible if={d.needsAdmin()}>
+			       <components.Banner icon="lock" color="theme.warning" message={locales.T("drives.reading_drives_directly_needs_administrator_rights")} action={d.elevate} />
+		       </visible>
+		       <visible if={needsPassword(d.m.OpenErr)}>
+			       <components.Banner icon="lock" color="theme.warning" message={d.m.OpenErr.Error()}>
+				       <row style={{Gap: theme.S2, Align: "center", Wrap: "nowrap"}}>
+					       <box style={{Width: 220}}>{d.password}</box>
+					       {d.unlock}
+				       </row>
+			       </components.Banner>
+		       </visible>
+		       <visible if={d.m.OpenErr != nil && !d.m.NeedsAdmin && !needsPassword(d.m.OpenErr)}>
+			       <components.Banner props={"alert", "theme.danger", d.m.OpenErr.Error(), nil} />
+		       </visible>
+		       <visible if={d.m.DrivesErr != nil}>
+			       <components.Banner props={"alert", "theme.danger", d.m.DrivesErr.Error(), nil} />
+		       </visible>
+		       <visible if={d.pickErr != nil}>
+			       <components.Banner props={"alert", "theme.danger", d.pickErr.Error(), nil} />
+		       </visible>
+	       </stack>
+}

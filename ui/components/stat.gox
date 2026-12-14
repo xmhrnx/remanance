@@ -1,0 +1,27 @@
+package components
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/ui/icons"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+// Stat is one figure on the scan screen: an icon in a tinted well, the
+// number and what it counts. Every stat is statHeight tall, so they
+// line up when one label wraps onto a second line and another doesn't.
+func Stat(icon, color, value, label string) giode.Element {
+	return <row style={{
+		       Gap: theme.S3, Align: "center", Wrap: "nowrap",
+		       Padding: giode.SymmetricInset(theme.S4, theme.S3), FlexGrow: 1, MinWidth: 120, Height: statHeight,
+		       Background: "theme.surface", BorderRadius: theme.Radius, BorderWidth: 1, BorderColor: "theme.border",
+	       }}>
+		       <box style={{Width: 36, Height: 36, BorderRadius: theme.Radius, Align: "center", Justify: "center",
+			       Background: giode.Mix(color, "theme.surface", 0.14)}}>
+			       <icons.Icon props={icon, 18, color} />
+		       </box>
+		       <stack style={{Gap: 2}}>
+			       <text style={theme.Figure(20)}>{value}</text>
+			       <text style={theme.Caption()}>{label}</text>
+		       </stack>
+	       </row>
+}

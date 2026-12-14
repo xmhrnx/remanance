@@ -1,0 +1,26 @@
+package dupes
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/components"
+	"github.com/xmhrnx/remanance/ui/components/preview"
+	"github.com/xmhrnx/remanance/ui/model"
+	"github.com/xmhrnx/remanance/ui/screens/shared"
+)
+
+// NewDupes builds the duplicates screen.
+func NewDupes(m *model.Model) *Dupes {
+	d := &Dupes{m: m, confirm: <shared.NewConfirm />, thumbs: preview.NewThumbs(m.App)}
+	d.chooser = <shared.NewFolderChooser props={m, "dupes-place", locales.T("dupes.add"), m.AddDupesRoot} />
+	d.intro = <Scroll props={d.introView} style={{ScrollBar: giode.ScrollBar{AutoHide: true}}} />
+	d.similar = <Input.Switch props={locales.T("dupes.also_find_similar_photos_and_videos")} style={{FontSize: 13.5, Color: "theme.text", Background: "theme.primary"}} onChange={d.setSimilar} setChecked={m.Dupes.Similar} />
+	d.strict = <Input.Segmented props={locales.T("dupes.strict"), locales.T("dupes.balanced"), locales.T("dupes.loose")} styles={shared.SegmentStyles().With(giode.Styles{Width: -1, MaxWidth: 360, FontSize: 12.5})} onChange={d.setThreshold} setSelected={1} />
+	d.start = <components.PrimaryButton props={locales.T("dupes.find_duplicates"), "search"} onClick={d.find} />
+	d.stop = <components.SecondaryButton props={locales.T("dupes.stop"), "stop"} onClick={m.CancelDupes} />
+	d.back = <components.IconAction props={"arrow-left", locales.T("dupes.new_search")} onClick={d.reset} />
+	d.show = <Input.Segmented props={locales.T("dupes.all"), locales.T("dupes.exact_copies"), locales.T("dupes.similar")} styles={shared.SegmentStyles().With(giode.Styles{Width: 320, FontSize: 12.5})} />
+	d.list = <VirtualList props={d.rowCount, dupeRowHeight, d.row} style={{ScrollBar: giode.ScrollBar{AutoHide: true}}} />
+	d.remove = <components.PrimaryButton props={locales.T("dupes.move_to_trash"), "trash"} onClick={d.askRemove} />
+	return d
+}

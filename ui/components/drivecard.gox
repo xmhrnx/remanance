@@ -1,0 +1,77 @@
+package components
+
+import (
+	"strings"
+
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/engine/disk"
+	"github.com/xmhrnx/remanance/engine/recovery"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/icons"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+// DriveCard draws one drive in the list; s is its press state.
+func DriveCard(info disk.Info, selected bool, s giode.PressState) giode.Element {
+	border, bg := "theme.border", "theme.surface"
+	switch {
+	case selected:
+		border, bg = "theme.primary", theme.Tint()
+	case s.Hovered:
+		border, bg = giode.Mix("theme.text", "theme.border", 0.18), theme.Raised()
+	}
+	well := giode.Mix("theme.text", "theme.surface", 0.06)
+	iconColor := "theme.text"
+	if selected {
+		well, iconColor = giode.Mix("theme.primary", "theme.surface", 0.22), "theme.primary"
+	}
+	name := info.Model
+	if name == "" || info.Kind == disk.KindVolume {
+		// A partition by its own name, such as Local Disk (C:).
+		name = info.Name
+	}
+	detail := []string{recovery.FormatBytes(info.Size)}
+	if info.Bus != "" {
+		detail = append(detail, info.Bus)
+	}
+	if info.Kind == disk.KindFiles {
+		// Files, not sectors: the size is only known once they're
+		// listed, and Model describes the source.
+		name, detail = info.Name, []string{info.Model}
+	}
+	var tags []giode.Element
+	for _, m := range info.Mounts {
+		tags = append(tags, <Tag props={m, "theme.muted"} />)
+	}
+	if info.System {
+		tags = append(tags, <Tag props={locales.T("drivecard.system_drive"), "theme.warning"} />)
+	}
+	if info.Removable {
+		tags = append(tags, <Tag props={locales.T("drivecard.removable"), "theme.info"} />)
+	}
+	check := <box style={{Width: 20, Height: 20}} />
+	if selected {
+		check = <box style={{Width: 20, Height: 20, BorderRadius: 10, Background: "theme.primary",
+			        Align: "center", Justify: "center"}}>
+			        <icons.Icon props={"check", 13, "theme.onprimary"} />
+		        </box>
+	}
+	return <box style={{
+		       FlexDirection: "column", Gap: theme.S3,
+		       Width: "fill", Height: "fill", Padding: giode.UniformInset(theme.S4),
+		       Background: bg, BorderWidth: 1, BorderColor: border, BorderRadius: theme.RadiusLarge,
+		       Cursor: "pointer",
+	       }}>
+		       <row style={{Width: "fill", Gap: theme.S3, Align: "center", Wrap: "nowrap"}}>
+			       <box style={{Width: 44, Height: 44, BorderRadius: 12, Background: well, Align: "center", Justify: "center"}}>
+				       <icons.Icon props={DriveIcon(info), 22, iconColor} />
+			       </box>
+			       <stack style={{Gap: 3, FlexGrow: 1}}>
+				       <text style={theme.Heading().With(giode.Styles{TextOverflow: giode.TextOverflowEllipsis})}>{name}</text>
+				       <text style={theme.Secondary().With(giode.Styles{TextOverflow: giode.TextOverflowEllipsis})}>{strings.Join(detail, "  ·  ")}</text>
+			       </stack>
+			       {check}
+		       </row>
+		       <row style={{Gap: 6}}>{...tags}</row>
+	       </box>
+}

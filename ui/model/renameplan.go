@@ -1,6 +1,8 @@
 package model
 
 import (
+	"path/filepath"
+
 	"github.com/xmhrnx/remanance/engine/rename"
 	"github.com/xmhrnx/remanance/locales"
 )
@@ -8,6 +10,10 @@ import (
 // Replan works out the new names of the files included.
 func (m *Model) Replan() {
 	r := &m.Rename
+	if len(r.Skip) == 0 {
+		r.Plan, r.PlanErr = rename.Plan(r.Files, r.Rules)
+		return
+	}
 	var paths []string
 	for _, f := range r.Files {
 		if !r.Skip[f] {
@@ -15,6 +21,21 @@ func (m *Model) Replan() {
 		}
 	}
 	r.Plan, r.PlanErr = rename.Plan(paths, r.Rules)
+	if r.PlanErr != nil {
+		return
+	}
+	// Keep skipped files in the preview so they can be checked again.
+	// They take no number and Apply ignores unchanged names.
+	included := r.Plan
+	r.Plan = make([]rename.Change, len(r.Files))
+	for i, path := range r.Files {
+		if r.Skip[path] {
+			r.Plan[i] = rename.Change{Path: path, New: filepath.Base(path)}
+			continue
+		}
+		r.Plan[i] = included[0]
+		included = included[1:]
+	}
 }
 
 // RenameCounts counts the files that change and those with problems.
@@ -34,14 +55,12 @@ func (m *Model) RenameCounts() (changes, problems int) {
 func (m *Model) ApplyRename() {
 	r := &m.Rename
 	done, err := rename.Apply(r.Plan)
-	r.Err, r.Done = err, ""
-	if err != nil {
-		m.ListRenameFiles()
-		return
+	r.Done = ""
+	if err == nil {
+		r.Undo = done
+		r.Done = locales.N("rename.renamed", len(done))
 	}
-	r.Undo = done
-	r.Done = locales.N("rename.renamed", len(done))
-	m.ListRenameFiles()
+	m.refreshRenameFiles(err)
 }
 
 // UndoRename puts back the names the last rename changed.
@@ -51,10 +70,11 @@ func (m *Model) UndoRename() {
 		return
 	}
 	n := len(r.Undo)
-	r.Err = rename.Undo(r.Undo)
-	if r.Err == nil {
+	err := rename.Undo(r.Undo)
+	r.Done = ""
+	if err == nil {
 		r.Done = locales.N("rename.put_back", n)
 		r.Undo = nil
 	}
-	m.ListRenameFiles()
+	m.refreshRenameFiles(err)
 }

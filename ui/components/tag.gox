@@ -1,0 +1,16 @@
+package components
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+// Tag is a small rounded label in color, on a faint wash of it.
+func Tag(label, color string) giode.Element {
+	return <box style={{
+		       Padding: "2 7", BorderRadius: theme.RadiusSmall,
+		       Background: giode.Mix(color, "theme.surface", 0.13),
+	       }}>
+		       <text style={{FontFamily: theme.Sans, FontSize: 11, FontWeight: "medium", Color: color}}>{label}</text>
+	       </box>
+}

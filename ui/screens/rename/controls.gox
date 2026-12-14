@@ -1,0 +1,69 @@
+package rename
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+	"github.com/xmhrnx/remanance/engine/rename"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/components"
+	"github.com/xmhrnx/remanance/ui/icons"
+	"github.com/xmhrnx/remanance/ui/model"
+	"github.com/xmhrnx/remanance/ui/screens/shared"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+// NewRename builds the renamer.
+func NewRename(m *model.Model) *Rename {
+	r := &Rename{m: m}
+	r.chooser = <shared.NewFolderChooser props={m, "rename-place", locales.T("rename.open"), m.OpenRenameFolder} />
+	r.intro = <Scroll content={r.introView} style={{ScrollBar: giode.ScrollBar{AutoHide: true}}} />
+	r.rules = <Scroll content={r.rulesView} style={{ScrollBar: giode.ScrollBar{AutoHide: true}}} />
+	r.list = <VirtualList count={r.rowCount} itemHeight={renameRowHeight} item={r.row} style={{ScrollBar: giode.ScrollBar{AutoHide: true}}} />
+
+	field := giode.Styles{FontSize: 13, Padding: giode.SymmetricInset(10, 8), BorderRadius: theme.Radius}
+	r.pattern = <giode.Input.Text placeholder="{name}" setText={"{name}"} style={field} onChange={r.textChanged} />
+	r.start = <giode.Input.Text placeholder="1" setText="1" keyboard={input.KeyboardNumeric} style={field} onChange={r.textChanged} />
+	r.step = <giode.Input.Text placeholder="1" setText="1" keyboard={input.KeyboardNumeric} style={field} onChange={r.textChanged} />
+	r.find = <giode.Input.Text placeholder={locales.T("rename.find")} style={field} onChange={r.textChanged} />
+	r.replace = <giode.Input.Text placeholder={locales.T("rename.replace_with")} style={field} onChange={r.textChanged} />
+	r.ext = <giode.Input.Text placeholder="jpg" style={field} onChange={r.textChanged} />
+
+	sw := giode.Styles{FontSize: 13, Color: "theme.text", Background: "theme.primary"}
+	r.regexp = <giode.Input.Switch label={locales.T("rename.regular_expression")} style={sw} onChange={r.switchChanged} />
+	r.matchCase = <giode.Input.Switch label={locales.T("rename.match_case")} style={sw} onChange={r.switchChanged} />
+	r.withExt = <giode.Input.Switch label={locales.T("rename.include_the_extension")} style={sw} onChange={r.switchChanged} />
+	r.recursive = <giode.Input.Switch label={locales.T("rename.include_subfolders")} style={sw} onChange={r.setRecursive} />
+
+	choice := giode.Styles{FontSize: 13, BorderRadius: theme.Radius}
+	r.caseSel = <giode.Input.Select props={choice, shared.Labels(rename.CaseLabels)...} sheet={giode.SheetCompact} onChange={r.selectionChanged} />
+	r.extSel = <giode.Input.Select style={choice} sheet={giode.SheetCompact} onChange={r.selectionChanged}>
+		           <option>{locales.T("rename.keep_extension")}</option>
+		           <option>lowercase</option>
+		           <option>{locales.T("rename.change_to")}</option>
+	           </giode.Input.Select>
+	r.order = <giode.Input.Segmented styles={shared.SegmentStyles().With(giode.Styles{Width: 200, FontSize: 12.5})} onChange={r.setOrder}>
+		          <option>{locales.T("rename.by_name")}</option>
+		          <option>{locales.T("rename.by_date")}</option>
+	          </giode.Input.Segmented>
+	r.chips = make([]giode.Element, len(tokens))
+	for i, t := range tokens {
+		r.chips[i] = <Pressable content={t.chip} onClick={r.insert(t)} label={locales.T("rename.insert_token", "token", t.label)} />
+	}
+	r.back = <components.IconAction props={"arrow-left", locales.T("rename.choose_another_folder")} onClick={m.CloseRename} />
+	r.again = <components.IconAction props={"refresh", locales.T("rename.read_the_folder_again")} onClick={m.ListRenameFiles} />
+	r.apply = <components.PrimaryButton props={locales.T("rename.rename"), "check"} onClick={m.ApplyRename} />
+	r.undo = <components.SecondaryButton props={locales.T("rename.undo"), "history"} onClick={m.UndoRename} />
+	r.reset = <components.GhostButton props={locales.T("rename.reset_rules"), ""} onClick={r.resetRules} />
+	return r
+}
+
+func (t token) chip(s giode.PressState) giode.Element {
+	bg := theme.Raised()
+	if s.Hovered {
+		bg = giode.Mix("theme.primary", "theme.surface", 0.16)
+	}
+	return <row style={{Gap: 4, Align: "center", Padding: "5 10", Background: bg, BorderRadius: 14, BorderWidth: 1, BorderColor: "theme.border"}}>
+		       <icons.Icon props={"plus", 12, "theme.primary"} />
+		       <text style={{FontSize: 12, Color: "theme.text"}}>{t.label}</text>
+	       </row>
+}

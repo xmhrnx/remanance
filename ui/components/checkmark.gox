@@ -1,0 +1,22 @@
+package components
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/ui/icons"
+)
+
+// CheckMark draws a check box; it is drawn, not stateful, so rows built
+// every frame can show one.
+func CheckMark(on, hovered bool) giode.Element {
+	if on {
+		return <box style={{Width: 17, Height: 17, BorderRadius: 5, Background: "theme.primary",
+			       Align: "center", Justify: "center"}}>
+			       <icons.Icon props={"check", 12, "theme.onprimary"} />
+		       </box>
+	}
+	border := giode.Mix("theme.text", "theme.surface", 0.4)
+	if hovered {
+		border = giode.Mix("theme.text", "theme.surface", 0.65)
+	}
+	return <box style={{Width: 17, Height: 17, BorderRadius: 5, BorderWidth: 1, BorderColor: border}} />
+}

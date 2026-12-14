@@ -1,0 +1,41 @@
+package space
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/engine/space"
+	"github.com/xmhrnx/remanance/ui/components"
+)
+
+// View lays out the screen.
+func (s *Space) View() giode.Element {
+	st := &s.m.Space
+	return <stack style={{Width: "fill", Height: "fill"}}>
+		       <box style={{Width: "fill", FlexGrow: 1}}>
+			       <visible if={st.Measuring}>
+				       <s.measuring />
+			       </visible>
+			       <visible if={!st.Measuring && st.Current != nil}>
+				       <s.results />
+			       </visible>
+			       <visible if={!st.Measuring && st.Current == nil}>{s.intro}</visible>
+		       </box>
+		       <s.confirm.View />
+	       </stack>
+}
+
+func (s *Space) row(i int) giode.Element {
+	rows := s.rows()
+	if i >= len(rows) {
+		return <box />
+	}
+	n := rows[i]
+	return <box style={{Width: "fill", Padding: giode.Inset{Bottom: 2}}}>
+		       <components.KeyedPressable props={"space-row", n} content={s.rowContent(n, i, s.m.Space.Current.Size)} onClick={s.pickRow(n)} label={n.Name} />
+	       </box>
+}
+
+func (s *Space) rowContent(n *space.Node, index int, size int64) func(giode.PressState) giode.Element {
+	return func(st giode.PressState) giode.Element {
+		return <components.SizeRow props={n, index, size, n == s.m.Space.Selected, st} />
+	}
+}

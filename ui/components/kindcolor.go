@@ -1,9 +1,6 @@
 package components
 
-import (
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/remanance/engine/space"
-)
+import "github.com/xmhrnx/remanance/engine/space"
 
 // kindColors color the treemap by what files are, the same in both
 // modes so a kind is recognized at a glance.
@@ -32,12 +29,4 @@ func NodeColor(n *space.Node, i int) string {
 		return KindColor(space.KindOf(n.Name))
 	}
 	return folderColors[i%len(folderColors)]
-}
-
-// KindSwatch is a kind's color and name, for the legend.
-func KindSwatch(k space.Kind, label string) giode.Element {
-	return giode.Row(giode.Styles{Gap: 6, Align: giode.AlignCenter, Wrap: giode.WrapNoWrap},
-		giode.Box(giode.Styles{Width: 9, Height: 9, BorderRadius: 2, Background: KindColor(k)}),
-		giode.Text(label, giode.Styles{FontSize: 12, Color: "theme.muted"}),
-	)
 }

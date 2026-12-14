@@ -7,7 +7,7 @@ import (
 	"gioui.org/font"
 	"gioui.org/font/opentype"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 //go:embed fonts/*.ttf

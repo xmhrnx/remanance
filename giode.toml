@@ -1,5 +1,5 @@
 # giode.toml configures how the giode CLI builds this app.
-# Reference: https://github.com/xmhrnx/giode-cli#giodetoml
+# Reference: https://github.com/xmhrnx/giode/blob/main/docs/cli/config.md
 
 [app]
 name = "DataDoc"
@@ -134,11 +134,10 @@ role = "viewer"
 # engine's tests pass on disk images made with each file system's own
 # tools.
 # giode ci -f writes .github/workflows/release.yml from this. After
-# regenerating, redo two edits by hand: pin the CLI with
-# `go install github.com/xmhrnx/giode-cli/cmd/giode@v0.1.35-alpha.1`
-# (not @latest) and use `go-version-file: go.mod` (not go-version: stable).
+# regenerating, keep the generated CLI pin and change go-version: stable
+# to go-version-file: go.mod.
 [ci]
 trigger = "release"
 # Keeps the Actions tab's "Run workflow" button.
 dispatch = true
-test = 'docker run --rm --privileged -v "$PWD/testdata:/t" debian:bookworm sh /t/mkimages.sh && go vet ./engine/... ./cmd/datadoc-cli/... && go test ./engine/... ./ui/platform/...'
+test = 'docker run --rm --privileged -v "$PWD/testdata:/t" debian:bookworm sh /t/mkimages.sh && go vet ./engine/... ./cmd/datadoc-cli/... && giode fmt -check ui && giode test ./...'

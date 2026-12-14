@@ -1,0 +1,9 @@
+package components
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/engine/fsys"
+)
+
+// StatePill tags a file with its state.
+func StatePill(s fsys.State) giode.Element { return <Tag props={StateLabel(s), StateColor(s)} /> }

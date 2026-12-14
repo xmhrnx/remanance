@@ -1,0 +1,30 @@
+package drives
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+// bar is the strip along the bottom: the scan mode and the start button.
+func (d *Drives) bar() giode.Element {
+	hint := locales.T("drives.reads_the_file_systems_for_deleted")
+	if d.mode.Selected() == 1 {
+		hint = locales.T("drives.also_reads_every_sector_finds_lost")
+	}
+	compact := giode.Compact()
+	st := giode.Styles{Width: -1, Gap: theme.S4, Align: giode.AlignCenter, Wrap: giode.WrapNoWrap,
+		Padding: giode.SymmetricInset(theme.S8, theme.S4), Background: "theme.surface",
+		BorderWidth: 1, BorderColor: "theme.border"}
+	if compact {
+		st.Padding = giode.UniformInset(theme.S4)
+		st.Wrap = giode.WrapWrap
+	}
+	return <row style={st}>
+		       <stack style={{Gap: 6, FlexGrow: 1}}>
+			       {d.mode}
+			       <text style={theme.Caption().With(giode.Styles{FontWeight: giode.FontWeightNormal})}>{hint}</text>
+		       </stack>
+		       {d.start}
+	       </row>
+}

@@ -1,0 +1,55 @@
+package components
+
+import (
+	"fmt"
+
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/engine/recovery"
+	"github.com/xmhrnx/remanance/engine/space"
+	"github.com/xmhrnx/remanance/ui/icons"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+// SizeRow is a file or folder in the disk space list: its color, name,
+// size and a bar of its share of the folder it's in.
+func SizeRow(n *space.Node, i int, of int64, selected bool, s giode.PressState) giode.Element {
+	share := 0.0
+	if of > 0 {
+		share = float64(n.Size) / float64(of)
+	}
+	icon := "file"
+	if n.IsDir {
+		icon = "folder"
+	}
+	bg := "transparent"
+	switch {
+	case selected:
+		bg = theme.Tint()
+	case s.Hovered:
+		bg = theme.Raised()
+	}
+	color := NodeColor(n, i)
+	return <row style={{Width: "fill", Height: SizeRowHeight, Gap: theme.S3, Align: "center", Wrap: "nowrap",
+		       Padding: giode.SymmetricInset(theme.S3, 0), Background: bg, BorderRadius: theme.RadiusSmall}}>
+		       <box style={{Width: 28, Height: 28, BorderRadius: 7, Align: "center", Justify: "center",
+			       Background: giode.Mix(color, "theme.surface", 0.2)}}>
+			       <icons.Icon props={icon, 15, color} />
+		       </box>
+		       <stack style={{FlexGrow: 1, Gap: 5}}>
+			       <row style={{Width: "fill", Gap: theme.S2, Wrap: "nowrap"}}>
+				       <box style={{FlexGrow: 1}}>
+					       <text style={theme.Body().With(giode.Styles{FontSize: 13, MaxLines: 1, TextOverflow: giode.TextOverflowEllipsis})}>{n.Name}</text>
+				       </box>
+				       <text style={theme.Body().With(giode.Styles{FontSize: 12.5, FontWeight: giode.FontWeightMedium})}>{recovery.FormatBytes(n.Size)}</text>
+			       </row>
+			       <row style={{Width: "fill", Gap: theme.S2, Align: "center", Wrap: "nowrap"}}>
+				       <box style={{FlexGrow: 1}}>
+					       <Progress props={float32(share)} style={{Height: 4, BorderRadius: 2, Color: color, Background: theme.Sunken()}} />
+				       </box>
+				       <box style={{Width: 40}}>
+					       <text style={theme.Caption().With(giode.Styles{FontSize: 11, TextAlign: giode.TextAlignEnd})}>{fmt.Sprintf("%.1f%%", share*100)}</text>
+				       </box>
+			       </row>
+		       </stack>
+	       </row>
+}

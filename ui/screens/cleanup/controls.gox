@@ -1,0 +1,20 @@
+package cleanup
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/engine/cleanup"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/components"
+	"github.com/xmhrnx/remanance/ui/model"
+	"github.com/xmhrnx/remanance/ui/screens/shared"
+)
+
+// NewCleanup builds the clean up screen.
+func NewCleanup(m *model.Model) *Cleanup {
+	c := &Cleanup{m: m, open: map[cleanup.Kind]bool{}, confirm: <shared.NewConfirm />}
+	c.scroll = <Scroll content={c.content} style={{ScrollBar: giode.ScrollBar{AutoHide: true}}} />
+	c.again = <components.GhostButton props={locales.T("cleanup.look_again"), "refresh"} onClick={m.FindCleanup} />
+	c.stop = <components.SecondaryButton props={locales.T("cleanup.stop"), "stop"} onClick={m.CancelCleanup} />
+	c.clean = <components.PrimaryButton props={"", "broom"} onClick={c.askClean} />
+	return c
+}

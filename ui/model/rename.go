@@ -1,10 +1,6 @@
 package model
 
 import (
-	"io/fs"
-	"path/filepath"
-	"strings"
-
 	"github.com/xmhrnx/remanance/engine/rename"
 	"github.com/xmhrnx/remanance/ui/platform/androidstore"
 )
@@ -51,40 +47,6 @@ func (m *Model) OpenRenameFolder(dir string) {
 		r.Rules.Start, r.Rules.Step = 1, 1
 	}
 	m.ListRenameFiles()
-}
-
-// ListRenameFiles reads the folder again.
-func (m *Model) ListRenameFiles() {
-	r := &m.Rename
-	var files []string
-	walk := func(p string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return nil
-		}
-		name := d.Name()
-		if p != r.Dir && strings.HasPrefix(name, ".") {
-			if d.IsDir() {
-				return filepath.SkipDir
-			}
-			return nil
-		}
-		if d.IsDir() {
-			if p != r.Dir && !r.Recursive {
-				return filepath.SkipDir
-			}
-			return nil
-		}
-		if d.Type().IsRegular() {
-			files = append(files, p)
-		}
-		return nil
-	}
-	if err := filepath.WalkDir(r.Dir, walk); err != nil {
-		r.Err = err
-	}
-	sortFiles(files, r.Order)
-	r.Files = files
-	m.Replan()
 }
 
 // SetRenameRules changes the rules and works out the names again.

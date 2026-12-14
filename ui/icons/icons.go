@@ -6,8 +6,7 @@ import (
 	"embed"
 	"log"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/styles/properties"
+	"github.com/xmhrnx/giode/v2"
 )
 
 //go:embed svg/*.svg
@@ -18,10 +17,4 @@ func Register() {
 	if err := giode.RegisterIconsFS(svgFS, "svg"); err != nil {
 		log.Fatal(err)
 	}
-}
-
-// Icon draws a named icon at size dp in color; an empty color follows the
-// surrounding text.
-func Icon(name string, size int, color string) giode.Element {
-	return giode.Icon(name, giode.Styles{Width: properties.Width(size), Height: properties.Height(size), Color: color})
 }

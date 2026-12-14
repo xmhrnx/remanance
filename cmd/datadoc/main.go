@@ -7,7 +7,7 @@ import (
 	"log"
 	"os"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 	"github.com/xmhrnx/remanance/assets"
 	_ "github.com/xmhrnx/remanance/engine/fsys/all"
 	"github.com/xmhrnx/remanance/ui/icons"

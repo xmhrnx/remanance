@@ -1,0 +1,21 @@
+package components
+
+import (
+	"strconv"
+
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+// HealthBar shows a recovery chance as a short meter with its percentage.
+func HealthBar(h uint8) giode.Element {
+	const w = 44
+	fill := max(3, int(h)*w/100)
+	return <row style={{Gap: theme.S2, Align: "center", Wrap: "nowrap"}}>
+		       <box style={{Width: w, Height: 5, BorderRadius: 3, Background: giode.Mix("theme.text", "theme.surface", 0.08)}}>
+			       <box style={{Width: properties.Width(fill), Height: 5, BorderRadius: 3, Background: HealthColor(h)}} />
+		       </box>
+		       <text style={theme.Code().With(giode.Styles{FontSize: 11})}>{strconv.Itoa(int(h)) + "%"}</text>
+	       </row>
+}

@@ -1,0 +1,37 @@
+package results
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/components"
+	"github.com/xmhrnx/remanance/ui/model"
+	"github.com/xmhrnx/remanance/ui/platform"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+// NewRecoverDialog builds the dialog, closed.
+func NewRecoverDialog(m *model.Model) *RecoverDialog {
+	d := &RecoverDialog{m: m}
+	d.dlg = <Dialog
+		        props={&d.open, d.content}
+		        style={{Width: "fill", MaxWidth: 520, BorderRadius: theme.RadiusLarge, Padding: giode.UniformInset(theme.S6),
+			        Background: "theme.surface", BorderWidth: 1, BorderColor: "theme.border"}}
+	        />
+	d.dest = <Input.Text
+		         props={locales.T("recoverdialog.folder_to_save_into")}
+		         style={{FontSize: 13, Padding: "9 10", BorderRadius: theme.Radius}}
+		         setText={platform.DefaultDestination()}
+	         />
+	d.choose = <components.SecondaryButton props={locales.T("recoverdialog.choose"), "folder"} onClick={d.pickFolder} />
+	d.folders = <Input.Checkbox
+		            props={locales.T("recoverdialog.keep_the_folders_the_files_were")}
+		            style={{FontSize: 13, Color: "theme.text", Background: "theme.primary", BorderColor: "theme.border"}}
+		            setChecked={true}
+	            />
+	d.start = <components.PrimaryButton props={locales.T("recoverdialog.recover"), "recover"} onClick={d.begin} />
+	d.cancel = <components.GhostButton props={locales.T("recoverdialog.cancel"), ""} onClick={d.close} />
+	d.stop = <components.SecondaryButton props={locales.T("recoverdialog.stop"), "stop"} onClick={m.CancelRecover} />
+	d.reveal = <components.SecondaryButton props={locales.T("recoverdialog.show_the_files"), "external"} onClick={d.show} />
+	d.done = <components.PrimaryButton props={locales.T("recoverdialog.done"), "check"} onClick={d.close} />
+	return d
+}

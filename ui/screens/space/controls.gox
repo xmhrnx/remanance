@@ -1,0 +1,27 @@
+package space
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/components"
+	"github.com/xmhrnx/remanance/ui/components/charts"
+	"github.com/xmhrnx/remanance/ui/model"
+	"github.com/xmhrnx/remanance/ui/screens/shared"
+)
+
+// NewSpace builds the disk space screen.
+func NewSpace(m *model.Model) *Space {
+	s := &Space{m: m, confirm: <shared.NewConfirm />}
+	s.chooser = <shared.NewFolderChooser props={m, "space-place", locales.T("space.measure"), m.MeasureSpace} />
+	s.tree = <charts.NewTreemap props={m.OpenSpace, s.selectNode} />
+	s.intro = <Scroll props={s.introView} style={{ScrollBar: giode.ScrollBar{AutoHide: true}}} />
+	s.list = <VirtualList props={s.rowCount, components.SizeRowHeight+2, s.row} style={{ScrollBar: giode.ScrollBar{AutoHide: true}}} />
+	s.stop = <components.SecondaryButton props={locales.T("space.stop"), "stop"} onClick={m.CancelSpace} />
+	s.back = <components.IconAction props={"arrow-left", locales.T("space.measure_another_folder")} onClick={m.CloseSpace} />
+	s.up = <components.IconAction props={"chevron-up", locales.T("space.up_one_folder")} onClick={s.openParent} />
+	s.again = <components.IconAction props={"refresh", locales.T("space.measure_again")} onClick={s.measureAgain} />
+	s.open = <components.SecondaryButton props={locales.T("space.open"), "folder-open"} onClick={s.openSelected} />
+	s.reveal = <components.SecondaryButton props={locales.T("space.show"), "external"} onClick={s.revealSelected} />
+	s.remove = <components.SecondaryButton props={removalLabel(), "trash"} onClick={s.askRemove} />
+	return s
+}

@@ -1,0 +1,18 @@
+package cleanup
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+func (c *Cleanup) foot() giode.Element {
+	summary := c.updateActions()
+	return <row style={{Width: "fill", Gap: theme.S3, Align: "center", Wrap: "nowrap", Padding: giode.SymmetricInset(theme.S4, theme.S3),
+		       Background: "theme.surface", BorderWidth: 1, BorderColor: "theme.border"}}>
+		       <box style={{FlexGrow: 1}}>
+			       <text style={theme.Secondary().With(giode.Styles{MaxLines: 2})}>{summary}</text>
+		       </box>
+		       <visible if={!giode.Compact()}>{c.again}</visible>
+		       {c.clean}
+	       </row>
+}

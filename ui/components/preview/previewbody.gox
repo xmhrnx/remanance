@@ -1,0 +1,81 @@
+package preview
+
+import (
+	"strings"
+
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/engine/fsys"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/components"
+	"github.com/xmhrnx/remanance/ui/icons"
+	"github.com/xmhrnx/remanance/ui/model"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+func (p *Preview) body() giode.Element {
+	e := p.entry
+	if e == nil {
+		return <stack style={{Width: "fill", Padding: giode.UniformInset(theme.S6), Gap: theme.S3, Align: "center"}}>
+			       <box style={{Height: 60}} />
+			       <icons.Icon props={"eye", 28, giode.Mix("theme.text", "theme.surface", 0.3)} />
+			       <text style={theme.Secondary().With(giode.Styles{TextAlign: giode.TextAlignCenter})}>{locales.T("preview.select_a_file_to_preview_it")}</text>
+		       </stack>
+	}
+	return <stack style={{Width: "fill", Padding: giode.UniformInset(theme.S4), Gap: theme.S4}}>
+		       <p.thumbnail props={e} />
+		       <stack style={{Gap: theme.S2}}>
+			       <text style={theme.Heading().With(giode.Styles{MaxLines: 3})}>{e.Name}</text>
+			       <row style={{Gap: 6}}>
+				       <components.StatePill props={e.State} />
+			       </row>
+		       </stack>
+		       <p.details props={e} />
+		       <visible if={e.Note != ""}>
+			       <components.Banner props={"info", "theme.info", e.Note, nil} />
+		       </visible>
+		       <visible if={!e.IsDir && len(p.head) > 0}>
+			       <p.sample />
+		       </visible>
+		       <visible if={p.err != nil}>
+			       <components.Banner props={"alert", "theme.danger", locales.T("preview.couldnt_read", "error", p.err.Error()), nil} />
+		       </visible>
+	       </stack>
+}
+
+func (p *Preview) sample() giode.Element {
+	textSample := LooksLikeText(p.head)
+	return <stack style={{Gap: theme.S2}}>
+		       <visible if={textSample}>
+			       <text style={theme.Overline()}>{locales.T("preview.beginning_of_the_text")}</text>
+		       </visible>
+		       <visible if={!textSample}>
+			       <text style={theme.Overline()}>{locales.T("preview.first_bytes")}</text>
+		       </visible>
+		       <box style={{Width: "fill", Padding: giode.UniformInset(theme.S3), Background: theme.Sunken(), BorderRadius: theme.Radius}}>
+			       <visible if={textSample}>
+				       <text style={theme.Code().With(giode.Styles{FontSize: 11.5, LineHeight: 17, Color: "theme.text", MaxLines: 40})} selectable="previewtext">{strings.ToValidUTF8(string(p.head), "�")}</text>
+			       </visible>
+			       <visible if={!textSample}>
+				       <HexView props={p.head[:min(len(p.head), 512)]} />
+			       </visible>
+		       </box>
+	       </stack>
+}
+
+func (p *Preview) thumbnail(e *fsys.Entry) giode.Element {
+	box := giode.Styles{Width: -1, Height: 200, BorderRadius: theme.Radius, Background: theme.Sunken(),
+		Align: giode.AlignCenter, Justify: giode.JustifyCenter, Overflow: giode.OverflowHidden}
+	switch {
+	case p.img != nil:
+		return <box style={box}>
+			       <image props={p.img} style={{Width: "fill", Height: "fill", Fit: "contain"}} />
+		       </box>
+	case p.loading && model.CategoryOf(e) == model.CatPictures:
+		return <box style={box}>
+			       <Spinner style={{Width: 22, Height: 22, Color: "theme.primary"}} />
+		       </box>
+	}
+	return <box style={box}>
+		       <components.FileIcon props={e, 44} />
+	       </box>
+}

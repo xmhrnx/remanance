@@ -1,0 +1,50 @@
+package components
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/ui/icons"
+	"github.com/xmhrnx/remanance/ui/model"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+// NavRailItem is one tool in the rail along the window's left edge: its
+// icon in a pill that lights up when it's the tool on show, and its name
+// beneath.
+func NavRailItem(t model.ToolInfo, active bool, s giode.PressState) giode.Element {
+	pill := giode.Styles{Width: 52, Height: 32, BorderRadius: 16, Align: giode.AlignCenter, Justify: giode.JustifyCenter}
+	color := "theme.muted"
+	label := theme.Caption().With(giode.Styles{FontSize: 11.5, TextAlign: giode.TextAlignCenter})
+	switch {
+	case active:
+		pill.Background = giode.Mix("theme.primary", "theme.surface", 0.18)
+		color = "theme.primary"
+		label.Color, label.FontWeight = "theme.text", giode.FontWeightSemiBold
+	case s.Hovered:
+		pill.Background = theme.Raised()
+		color = "theme.text"
+	}
+	return <stack style={{Width: "fill", Gap: 4, Align: "center", Padding: "6 0"}}>
+		       <box style={pill}>
+			       <icons.Icon props={t.Icon, 20, color} />
+		       </box>
+		       <text style={label}>{t.Label}</text>
+	       </stack>
+}
+
+// TabBarItem is one tool in the tab bar along a phone's bottom edge.
+func TabBarItem(t model.ToolInfo, active bool, s giode.PressState) giode.Element {
+	color := "theme.muted"
+	pill := giode.Styles{Width: 48, Height: 28, BorderRadius: 14, Align: giode.AlignCenter, Justify: giode.JustifyCenter}
+	label := theme.Caption().With(giode.Styles{FontSize: 10.5, TextAlign: giode.TextAlignCenter, MaxLines: 1})
+	if active {
+		color = "theme.primary"
+		pill.Background = giode.Mix("theme.primary", "theme.surface", 0.18)
+		label.Color, label.FontWeight = "theme.text", giode.FontWeightSemiBold
+	}
+	return <stack style={{Width: "fill", Gap: 3, Align: "center", Padding: "6 0"}}>
+		       <box style={pill}>
+			       <icons.Icon props={t.Icon, 19, color} />
+		       </box>
+		       <text style={label}>{t.Short}</text>
+	       </stack>
+}

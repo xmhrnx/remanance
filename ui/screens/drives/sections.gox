@@ -1,0 +1,55 @@
+package drives
+
+import (
+	"slices"
+
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/engine/disk"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/platform"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+// partSection lists the drives' partitions, such as C: and D:, to scan
+// one on its own, and offers to scan only a folder on one. Both read
+// only a file system, which is quicker than a whole drive.
+func (d *Drives) partSection(compact bool) giode.Element {
+	var cards []giode.Element
+	for _, info := range d.m.Drives {
+		if info.Kind == disk.KindVolume {
+			cards = append(cards, <d.card info={info} compact={compact} />)
+		}
+	}
+	if len(cards) == 0 {
+		return <box />
+	}
+	return <d.section title={locales.T("drives.partitions_and_folders")} action={nil}>
+		       <stack style={{Width: "fill", Gap: theme.S3}}>
+			       <box style={{MaxWidth: 620}}>
+				       <text style={theme.Secondary()}>{locales.T("drives.partitions_note")}</text>
+			       </box>
+			       <row style={{Width: "fill", Gap: theme.S3}}>
+				       {...cards}
+				       <visible if={platform.PicksFolders}>
+					       <d.openCard key="scan-folder" icon="folder" title={locales.T("drives.scan_a_folder")} detail={locales.T("drives.only_what_was_deleted_from_it")} compact={compact} open={d.pickFolder} />
+				       </visible>
+			       </row>
+		       </stack>
+	       </d.section>
+}
+
+// backupSection includes both detected and manually opened backups.
+func (d *Drives) backupSection(compact bool) giode.Element {
+	var cards []giode.Element
+	for _, info := range slices.Concat(d.m.Drives, d.backups) {
+		if isBackup(info) {
+			cards = append(cards, <d.card info={info} compact={compact} />)
+		}
+	}
+	return <d.section title={locales.T("drives.iphone_and_ipad_backups")} action={nil}>
+		       <row style={{Width: "fill", Gap: theme.S3}}>
+			       {...cards}
+			       <d.openCard key="open-backup" icon="phone" title={locales.T("drives.open_an_iphone_backup")} detail={locales.T("drives.a_backup_folder_made_by_finder")} compact={compact} open={d.pickBackup} />
+		       </row>
+	       </d.section>
+}

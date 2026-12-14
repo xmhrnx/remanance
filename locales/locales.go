@@ -12,7 +12,7 @@ package locales
 import (
 	"embed"
 
-	"github.com/xmhrnx/giode/i18n"
+	"github.com/xmhrnx/giode/v2/ui/i18n"
 )
 
 //go:embed *.json

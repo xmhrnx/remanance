@@ -1,0 +1,67 @@
+package results
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/engine/recovery"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/components"
+	"github.com/xmhrnx/remanance/ui/icons"
+	"github.com/xmhrnx/remanance/ui/platform"
+	"github.com/xmhrnx/remanance/ui/screens/shared"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+func (d *RecoverDialog) header(icon, color, title, sub string) giode.Element {
+	return <row style={{Gap: theme.S4, Align: "center", Wrap: "nowrap"}}>
+		       <box style={{Width: 44, Height: 44, BorderRadius: 12, Align: "center", Justify: "center",
+			       Background: giode.Mix(color, "theme.surface", 0.14)}}>
+			       <icons.Icon props={icon, 22, color} />
+		       </box>
+		       <stack style={{Gap: 3, FlexGrow: 1}}>
+			       <text style={theme.Title().With(giode.Styles{FontSize: 19})}>{title}</text>
+			       <text style={theme.Secondary()}>{sub}</text>
+		       </stack>
+	       </row>
+}
+
+func (d *RecoverDialog) running() giode.Element {
+	p := d.m.RecoverP
+	return <stack style={{Width: "fill", Gap: theme.S5}}>
+		       <d.header
+			       icon="recover"
+			       color="theme.primary"
+			       title={locales.T("recoverdialog.recovering")}
+			       sub={progressText(p)}
+		       />
+		       <Progress props={fraction(p)} style={{Width: "fill", Height: 8, BorderRadius: 4, Color: "theme.primary",
+			       Background: giode.Mix("theme.text", "theme.surface", 0.08)}} />
+		       <text style={theme.Code().With(giode.Styles{TextOverflow: giode.TextOverflowEllipsis})}>{p.Current}</text>
+		       <row style={{Width: "fill", Justify: "end"}}>{d.stop}</row>
+	       </stack>
+}
+
+func (d *RecoverDialog) finished() giode.Element {
+	rep := d.m.Report
+	icon, color, title := reportTitle(rep)
+	return <stack style={{Width: "fill", Gap: theme.S5}}>
+		       <d.header icon={icon} color={color} title={title} sub={locales.T("recoverdialog.saved_in", "size", recovery.FormatBytes(rep.Bytes), "time", shared.Friendly(rep.Duration))} />
+		       <stack style={{Gap: theme.S1}}>
+			       <text style={theme.Overline()}>{locales.T("recoverdialog.saved_into")}</text>
+			       <text style={theme.Code().With(giode.Styles{Color: "theme.text"})} selectable={"recovered-location"}>{rep.Location}</text>
+		       </stack>
+		       <visible if={rep.Failed > 0}>
+			       <components.Banner props={"alert", "theme.warning", locales.T("recoverdialog.failed", "files", shared.Count(rep.Failed, "file")), nil} />
+		       </visible>
+		       <visible if={d.m.RecoverErr != nil}>
+			       <components.Banner props={"info", "theme.info", capitalize(d.m.RecoverErr.Error())+".", nil} />
+		       </visible>
+		       <visible if={d.revealErr != nil}>
+			       <components.Banner props={"alert", "theme.danger", d.revealErr.Error(), nil} />
+		       </visible>
+		       <text style={theme.Secondary()}>{locales.T("recoverdialog.files_marked_fair_or_poor_may")}</text>
+		       <row style={{Width: "fill", Gap: theme.S2, Justify: "end"}}>
+			       <visible if={platform.CanReveal}>{d.reveal}</visible>
+			       {d.done}
+		       </row>
+	       </stack>
+}

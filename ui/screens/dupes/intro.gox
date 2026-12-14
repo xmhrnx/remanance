@@ -1,0 +1,64 @@
+package dupes
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/iconbutton"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/components"
+	"github.com/xmhrnx/remanance/ui/icons"
+	"github.com/xmhrnx/remanance/ui/screens/shared"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+func (d *Dupes) introView() giode.Element {
+	st, compact := &d.m.Dupes, giode.Compact()
+	return <shared.Page props={compact}>
+		       <shared.ToolHeader props={"copy", locales.T("dupes.find_duplicates_and_look_alikes"), locales.T("dupes.finds_files_that_are_exact_copies")} />
+		       <visible if={st.Err != nil}>
+			       <components.Banner props={"alert", "theme.danger", st.Err.Error(), nil} />
+		       </visible>
+		       <shared.Section props={locales.T("dupes.look_in")}>
+			       <row style={{Width: "fill", Gap: theme.S2}}>
+				       <visible if={len(st.Roots) == 0}>
+					       <text style={theme.Secondary()}>{locales.T("dupes.choose_one_or_more_folders_below")}</text>
+				       </visible>
+				       {...d.folderChips()}
+			       </row>
+		       </shared.Section>
+		       <shared.Section props={locales.T("dupes.add_a_folder")}>
+			       <d.chooser.View props={compact} />
+		       </shared.Section>
+		       <shared.Section props={locales.T("dupes.options")}>
+			       <stack style={{Gap: theme.S3}}>
+				       {d.similar}
+				       <visible if={st.Similar}>
+					       <stack style={{Width: "fill", Gap: theme.S2}}>
+						       <text style={theme.Caption()}>{locales.T("dupes.how_alike_photos_must_be")}</text>
+						       {d.strict}
+						       <text style={theme.Caption()}>{strictNotes[d.strict.Selected()]}</text>
+					       </stack>
+				       </visible>
+			       </stack>
+		       </shared.Section>
+		       <row style={{Gap: theme.S3, Align: "center"}}>
+			       {d.start.Disabled(len(st.Roots) == 0)}
+			       <text style={theme.Caption()}>{locales.T("dupes.photos_jpeg_png_gif_webp_bmp")}</text>
+		       </row>
+	       </shared.Page>
+}
+
+func (d *Dupes) folderChips() []giode.Element {
+	chips := make([]giode.Element, len(d.m.Dupes.Roots))
+	for i, root := range d.m.Dupes.Roots {
+		remove := giode.Keyed("dupes-root", root, func() *iconbutton.Button {
+			return <components.IconAction props={"x", locales.T("dupes.don_t_look_here")} onClick={d.removeRoot(root)} />
+		})
+		chips[i] = <row style={{Gap: theme.S2, Align: "center", Wrap: "nowrap", Padding: giode.Inset{Left: theme.S3, Right: 4},
+			           Height: 40, Background: theme.Raised(), BorderRadius: 20, BorderWidth: 1, BorderColor: "theme.border"}}>
+			           <icons.Icon props={"folder", 16, "theme.primary"} />
+			           <text style={theme.Body().With(giode.Styles{FontSize: 13, MaxLines: 1})}>{root}</text>
+			           {remove}
+		           </row>
+	}
+	return chips
+}

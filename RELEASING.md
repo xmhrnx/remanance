@@ -4,10 +4,10 @@ Publishing a GitHub release with a tag like `v1.0.0` runs
 `.github/workflows/release.yml`. The tag sets the version and the run number
 the build number. The workflow first tests the engine on disk images made with
 each file system's own tools, then builds every package and attaches them to
-the release. The workflow is written by the Giode CLI from `giode.toml`: after
-changing `[ci]` or a platform section, run `giode ci -f` instead of editing it,
-then redo the two edits noted above `[ci]` (the CLI pinned to
-`@v0.1.35-alpha.1`, and `go-version-file: go.mod`).
+the release. Giode generates the workflow from `giode.toml`. After changing
+`[ci]` or a platform section, run `giode ci -f` with the CLI version pinned
+in the README. Keep that version in the generated install steps and set
+`go-version-file: go.mod` in each setup-go step.
 
 | Where | What the release gets | Needs |
 | --- | --- | --- |
@@ -134,14 +134,14 @@ anything.
    administrator rights, and DataDoc gets them with "Restart as
    administrator" (a UAC prompt, then the app relaunches elevated). An MSIX
    app may need the `allowElevation` restricted capability for that, which
-   giode-cli v0.1.35 doesn't declare (its package has only `runFullTrust`).
+   Giode v2.0.23-alpha.1 doesn't declare (its package has only `runFullTrust`).
    On a Windows PC, sideload the release's `.msix` (signed with a test
    certificate whose subject is the publisher above, or through Partner
    Center's package flight), open a USB drive, click "Restart as
    administrator" and start a scan.
    - If it scans: submit the MSIX.
    - If it doesn't: don't submit the MSIX, since everything but disk images,
-     phones and the tools would fail. Either wait for giode-cli to support
+     phones and the tools would fail. Either wait for Giode to support
      `allowElevation`, or submit DataDoc as an **EXE app** instead: Partner
      Center takes the setup program by its release URL
      (`https://github.com/xmhrnx/remanance/releases/download/v<version>/DataDoc-<version>-amd64-setup.exe`),

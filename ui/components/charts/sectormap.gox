@@ -1,0 +1,33 @@
+package charts
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/engine/scan"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+// SectorMap draws a grid of cells, cols wide, colored by what was
+// found in each stretch of sectors. The current cell blinks.
+func SectorMap(cells []scan.Cell, cols, current int) giode.Element {
+	return <raw fn={drawSectors(cells, cols, current)} />
+}
+
+func sectorSwatch(color, label string) giode.Element {
+	return <row style={{Gap: 6, Align: "center", Wrap: "nowrap"}}>
+		       <box style={{Width: 9, Height: 9, BorderRadius: 2, Background: color}} />
+		       <text style={theme.Caption()}>{label}</text>
+	       </row>
+}
+
+// SectorLegend explains the map's colors.
+func SectorLegend() giode.Element {
+	return <row style={{Gap: theme.S4, Align: "center"}}>
+		       <sectorSwatch color={readingColor}>{locales.T("sectormap.reading_now")}</sectorSwatch>
+		       <sectorSwatch color={CellColor(scan.CellRead)}>{locales.T("sectormap.read")}</sectorSwatch>
+		       <sectorSwatch color={CellColor(scan.CellMetadata)}>{locales.T("sectormap.file_system")}</sectorSwatch>
+		       <sectorSwatch color={CellColor(scan.CellFound)}>{locales.T("sectormap.found_by_signature")}</sectorSwatch>
+		       <sectorSwatch color={CellColor(scan.CellBad)}>{locales.T("sectormap.unreadable")}</sectorSwatch>
+		       <sectorSwatch color={CellColor(scan.CellUnread)}>{locales.T("sectormap.not_yet_read")}</sectorSwatch>
+	       </row>
+}

@@ -1,0 +1,50 @@
+package space
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/engine/recovery"
+	"github.com/xmhrnx/remanance/engine/space"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/components"
+	"github.com/xmhrnx/remanance/ui/icons"
+	"github.com/xmhrnx/remanance/ui/screens/shared"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+func (s *Space) toolbar(cur *space.Node) giode.Element {
+	return <row style={{Width: "fill", Gap: theme.S2, Align: "center", Wrap: "nowrap", Padding: giode.SymmetricInset(theme.S4, theme.S3),
+		       BorderWidth: 1, BorderColor: "theme.border", Background: "theme.surface"}}>
+		       {s.back}
+		       {s.up}
+		       <box style={{FlexGrow: 1}}>
+			       <row style={{Gap: 6, Align: "center"}}>{...s.crumbs(cur)}</row>
+		       </box>
+		       <text style={theme.Caption()}>{locales.T("space.size_files", "size", recovery.FormatBytes(cur.Size), "files", shared.Number(int64(cur.Files)))}</text>
+		       {s.again}
+	       </row>
+}
+
+func (s *Space) crumbs(cur *space.Node) []giode.Element {
+	var crumbs []giode.Element
+	for i, n := range cur.Trail() {
+		if i > 0 {
+			crumbs = append(crumbs, <icons.Icon props={"chevron-right", 14, "theme.muted"} />)
+		}
+		if n == cur {
+			crumbs = append(crumbs, <text style={theme.Body().With(giode.Styles{FontSize: 13, MaxLines: 1, FontWeight: giode.FontWeightSemiBold})}>{n.Name}</text>)
+			continue
+		}
+		crumbs = append(crumbs, <components.KeyedPressable props={"space-crumb", n} content={crumbLabel(n)} onClick={s.openCrumb(n)} label={locales.T("space.open_name", "name", n.Name)} />)
+	}
+	return crumbs
+}
+
+func crumbLabel(n *space.Node) func(giode.PressState) giode.Element {
+	return func(ps giode.PressState) giode.Element {
+		color := "theme.muted"
+		if ps.Hovered {
+			color = "theme.text"
+		}
+		return <text style={theme.Body().With(giode.Styles{FontSize: 13, MaxLines: 1, Color: color})}>{n.Name}</text>
+	}
+}

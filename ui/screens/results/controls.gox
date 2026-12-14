@@ -1,0 +1,67 @@
+package results
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/components"
+	"github.com/xmhrnx/remanance/ui/components/preview"
+	"github.com/xmhrnx/remanance/ui/model"
+	"github.com/xmhrnx/remanance/ui/screens/shared"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+// NewResults builds the results screen.
+func NewResults(m *model.Model) *Results {
+	r := &Results{m: m, preview: <preview.NewPreview props={m.App} />}
+	r.tree = <TreeView
+		         props={func() []giode.TreeNode { return r.treeRoots }, r.treeRow}
+		         style={{Height: 32, Color: "theme.muted", BorderColor: "theme.primary/0.10", ScrollBar: giode.ScrollBar{AutoHide: true}}}
+		         onSelect={r.selectFolder}
+	         />
+	r.list = <VirtualList
+		         props={func() int { return len(m.Rows()) }, components.RowHeight, r.row}
+		         style={{ScrollBar: giode.ScrollBar{AutoHide: true}, BorderColor: "theme.primary"}}
+		         clickFocusesRow={false}
+	         />
+	r.checkAll = <Pressable
+		             props={r.checkMark}
+		             onClick={r.checkRows}
+		             label={locales.T("results.check_every_file_listed")}
+	             />
+	r.search = <Input.Text
+		           props={locales.T("results.search_names")}
+		           style={{FontSize: 13, Padding: "8 10", BorderRadius: theme.Radius}}
+		           onChange={r.setQuery}
+	           />
+	r.show = <Input.Segmented
+		         props={locales.T("results.deleted"), locales.T("results.all_files")}
+		         styles={shared.SegmentStyles().With(giode.Styles{Width: 180, FontSize: 12.5})}
+		         onChange={r.setShow}
+	         />
+	r.sort = <Input.Select
+		         props={giode.Styles{FontSize: 13, BorderRadius: theme.Radius}, sortLabels()...}
+		         sheet={giode.SheetCompact}
+		         onChange={r.setOrder}
+	         />
+	for _, c := range categories {
+		r.cats = append(r.cats, <components.NewFilterChip props={c.value.Label(), c.icon, r.toggleCategory(c.value)} />)
+	}
+	r.sheet = <Sheet props={&r.previewOpen, r.previewSheet} detents={giode.DetentMedium, giode.DetentLarge} />
+	r.up = <components.IconAction props={"arrow-left", locales.T("results.up_one_folder")} onClick={r.goUp} />
+	r.dialog = <NewRecoverDialog props={m} />
+	r.recover = <components.PrimaryButton props={locales.T("results.recover"), "recover"} onClick={r.dialog.Open} />
+	r.newScan = <components.GhostButton props={locales.T("results.new_scan"), "arrow-left"} onClick={m.NewScan} />
+	r.clear = <components.GhostButton props={locales.T("results.clear"), ""} onClick={m.ClearChecked} />
+	r.deep = <components.PrimaryButton props={locales.T("results.run_a_deep_scan"), "radar"} onClick={r.deepScan} />
+	return r
+}
+
+func (r *Results) previewSheet() giode.Element {
+	return <box style={{Width: "fill", Height: 520}}>
+		       <r.preview.View props={r.m.Dev, r.m.Preview} />
+	       </box>
+}
+
+func (r *Results) checkMark(s giode.PressState) giode.Element {
+	return <components.CheckMark props={r.allChecked(), s.Hovered} />
+}

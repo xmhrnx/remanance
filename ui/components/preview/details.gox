@@ -1,0 +1,40 @@
+package preview
+
+import (
+	"fmt"
+
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/engine/fsys"
+	"github.com/xmhrnx/remanance/engine/recovery"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/components"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+func (p *Preview) details(e *fsys.Entry) giode.Element {
+	return <stack style={{Width: "fill", Gap: theme.S2}}>
+		       <visible if={!e.IsDir}>
+			       <detail label={locales.T("preview.size")}>{locales.T("preview.size_bytes", "size", recovery.FormatBytes(e.Size), "bytes", e.Size)}</detail>
+			       <visible if={e.State != fsys.Existing}>
+				       <detail label={locales.T("preview.recovery_chance")}>{fmt.Sprintf("%s, %d%%", components.HealthLabel(e.Health), e.Health)}</detail>
+			       </visible>
+		       </visible>
+		       <detail label={locales.T("preview.modified")}>{components.FormatTime(e.Modified)}</detail>
+		       <detail label={locales.T("preview.created")}>{components.FormatTime(e.Created)}</detail>
+		       <visible if={len(e.Runs) > 0 && e.Runs[0].Offset >= 0}>
+			       <detail label={locales.T("preview.location")}>{location(e)}</detail>
+		       </visible>
+		       <detail label={locales.T("preview.path")}>{e.Path()}</detail>
+	       </stack>
+}
+
+func detail(label, value string) giode.Element {
+	return <row style={{Width: "fill", Gap: theme.S3, Wrap: "nowrap"}}>
+		       <box style={{Width: 108}}>
+			       <text style={theme.Secondary()}>{label}</text>
+		       </box>
+		       <box style={{FlexGrow: 1}}>
+			       <text style={theme.Body().With(giode.Styles{FontSize: 13})}>{value}</text>
+		       </box>
+	       </row>
+}

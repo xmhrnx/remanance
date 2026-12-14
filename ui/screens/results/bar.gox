@@ -1,0 +1,22 @@
+package results
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+// bar is the strip along the bottom: the selection and the recover button.
+func (r *Results) bar(files int, size int64, compact bool) giode.Element {
+	pad := giode.SymmetricInset(theme.S5, theme.S3)
+	if compact {
+		pad = giode.UniformInset(theme.S3)
+	}
+	return <row style={{Width: "fill", Gap: theme.S3, Align: "center", Wrap: "nowrap",
+		       Padding: pad, Background: "theme.surface", BorderWidth: 1, BorderColor: "theme.border"}}>
+		       <box style={{FlexGrow: 1}}>
+			       <text style={theme.Secondary()}>{selectionText(files, size)}</text>
+		       </box>
+		       <visible if={files > 0}>{r.clear}</visible>
+		       {r.recover}
+	       </row>
+}

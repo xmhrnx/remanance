@@ -1,0 +1,21 @@
+package rename
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/components"
+	"github.com/xmhrnx/remanance/ui/screens/shared"
+)
+
+func (r *Rename) introView() giode.Element {
+	compact := giode.Compact()
+	return <shared.Page props={compact}>
+		       <shared.ToolHeader props={"rename", locales.T("rename.rename_many_files_at_once"), locales.T("rename.number_photos_put_the_date_they")} />
+		       <visible if={r.m.Rename.Err != nil}>
+			       <components.Banner props={"alert", "theme.danger", r.m.Rename.Err.Error(), nil} />
+		       </visible>
+		       <shared.Section props={locales.T("rename.choose_the_folder")}>
+			       <r.chooser.View props={compact} />
+		       </shared.Section>
+	       </shared.Page>
+}

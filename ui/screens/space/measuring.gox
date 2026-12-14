@@ -1,0 +1,22 @@
+package space
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/engine/recovery"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/screens/shared"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+func (s *Space) measuring() giode.Element {
+	p := s.m.Space.Progress
+	return <stack style={{Width: "fill", Height: "fill", Align: "center", Justify: "center", Gap: theme.S4, Padding: giode.UniformInset(theme.S6)}}>
+		       <Spinner style={{Width: 36, Height: 36, Color: "theme.primary"}} />
+		       <text style={theme.Title()}>{locales.T("space.measuring")}</text>
+		       <text style={theme.Figure(18)}>{locales.T("space.measured", "size", recovery.FormatBytes(p.Bytes), "files", shared.Number(p.Files))}</text>
+		       <box style={{MaxWidth: 560}}>
+			       <text style={theme.Caption().With(giode.Styles{TextAlign: giode.TextAlignCenter, MaxLines: 1, TextOverflow: giode.TextOverflowEllipsis})}>{p.Path}</text>
+		       </box>
+		       {s.stop}
+	       </stack>
+}

@@ -1,0 +1,34 @@
+package cleanup
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/ui/components"
+	"github.com/xmhrnx/remanance/ui/screens/shared"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+func (g groupRow) items() []giode.Element {
+	rows := make([]giode.Element, min(maxCleanRows, len(g.group.Items)))
+	for i := range rows {
+		item := g.group.Items[i]
+		row := itemRow{screen: g.screen, item: item}
+		rows[i] = <components.KeyedPressable props={"clean-item", item.Path} content={row.content} onClick={row.toggle} label={item.Title()} />
+	}
+	return rows
+}
+
+func (row itemRow) content(s giode.PressState) giode.Element {
+	bg := "transparent"
+	if s.Hovered {
+		bg = theme.Raised()
+	}
+	return <row style={{Width: "fill", Gap: theme.S3, Align: "center", Wrap: "nowrap",
+		       Padding: giode.SymmetricInset(theme.S2, 6), Background: bg, BorderRadius: theme.RadiusSmall}}>
+		       <components.CheckMark props={row.screen.m.Clean.Checked[row.item.Path], s.Hovered} />
+		       <stack style={{FlexGrow: 1, Gap: 2}}>
+			       <text style={theme.Body().With(giode.Styles{FontSize: 13, MaxLines: 1, TextOverflow: giode.TextOverflowEllipsis})}>{shared.Label(row.item.Title())}</text>
+			       <text style={theme.Caption().With(giode.Styles{FontSize: 11.5, MaxLines: 1, TextOverflow: giode.TextOverflowEllipsis})}>{row.location()}</text>
+		       </stack>
+		       <text style={theme.Caption().With(giode.Styles{MaxLines: 1})}>{row.facts()}</text>
+	       </row>
+}

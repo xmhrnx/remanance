@@ -1,0 +1,20 @@
+package results
+
+import "github.com/xmhrnx/giode/v2"
+
+// View places the dialog; it takes no space while closed.
+func (d *RecoverDialog) View() giode.Element {
+	// It stays open while files are being copied.
+	d.dlg.Dismissible(!d.m.Recovering)
+	return d.dlg
+}
+
+func (d *RecoverDialog) content() giode.Element {
+	switch {
+	case d.m.Recovering:
+		return <d.running />
+	case d.m.Report != nil:
+		return <d.finished />
+	}
+	return <d.setup />
+}

@@ -1,0 +1,63 @@
+package space
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/components"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+func (s *Space) results() giode.Element {
+	st, compact := &s.m.Space, giode.Compact()
+	cur := st.Current
+	return <stack style={{Width: "fill", Height: "fill"}}>
+		       <s.toolbar props={cur} />
+		       <visible if={st.Err != nil}>
+			       <components.Banner props={"alert", "theme.danger", st.Err.Error(), nil} />
+		       </visible>
+		       <visible if={cur.Denied}>
+			       <components.Banner props={"lock", "theme.warning", locales.T("space.some_of_this_folder_couldn_t"), nil} />
+		       </visible>
+		       <visible if={compact}>
+			       <box style={{Width: "fill", Height: 300, Padding: giode.UniformInset(theme.S2), Background: theme.Sunken()}}>
+				       <s.tree.View props={cur, st.Selected} />
+			       </box>
+			       <box style={{Width: "fill", Padding: giode.SymmetricInset(theme.S3, theme.S2)}}>
+				       <s.legend props={cur} />
+			       </box>
+			       <box style={{Width: "fill", FlexGrow: 1}}>
+				       <s.sidebar />
+			       </box>
+		       </visible>
+		       <visible if={!compact}>
+			       <row style={{Width: "fill", FlexGrow: 1, Wrap: "nowrap"}}>
+				       <stack style={{FlexGrow: 1, Height: "fill"}}>
+					       <visible if={len(cur.Children) == 0}>
+						       <box style={{Width: "fill", FlexGrow: 1}}>
+							       <components.EmptyState props={"folder", locales.T("space.this_folder_is_empty"), locales.T("space.nothing_here_takes_any_space"), nil} />
+						       </box>
+					       </visible>
+					       <visible if={len(cur.Children) > 0}>
+						       <box style={{Width: "fill", FlexGrow: 1, MinHeight: 260, Padding: giode.UniformInset(theme.S3), Background: theme.Sunken()}}>
+							       <s.tree.View props={cur, st.Selected} />
+						       </box>
+					       </visible>
+					       <box style={{Width: "fill", Padding: giode.SymmetricInset(theme.S4, theme.S3), BorderWidth: 1, BorderColor: "theme.border"}}>
+						       <s.legend props={cur} />
+					       </box>
+				       </stack>
+				       <box style={{Width: 340, Height: "fill", Background: "theme.surface", BorderWidth: 1, BorderColor: "theme.border"}}>
+					       <s.sidebar />
+				       </box>
+			       </row>
+		       </visible>
+	       </stack>
+}
+
+func (s *Space) sidebar() giode.Element {
+	return <stack style={{Width: "fill", Height: "fill", Gap: theme.S3, Padding: giode.UniformInset(theme.S3)}}>
+		       <text style={theme.Overline()}>{locales.T("space.largest_here")}</text>
+		       <box style={{Width: "fill", FlexGrow: 1}}>{s.list}</box>
+		       <s.selection />
+	       </stack>
+}

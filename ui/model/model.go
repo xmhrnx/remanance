@@ -6,7 +6,7 @@ package model
 import (
 	"context"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 	"github.com/xmhrnx/remanance/engine/disk"
 	"github.com/xmhrnx/remanance/engine/fsys"
 	"github.com/xmhrnx/remanance/engine/recovery"
@@ -59,9 +59,11 @@ type Model struct {
 	cancel   context.CancelFunc
 
 	// Browsing the results
-	Roots    []*Node
-	Folder   *Node
-	Preview  *fsys.Entry
+	Roots   []*Node
+	Folder  *Node
+	Preview *fsys.Entry
+	// Checked records explicit choices. A false entry excludes a child
+	// of a checked folder, while a missing entry inherits its parent.
 	Checked  map[*fsys.Entry]bool
 	Filter   Filter
 	Order    Order
@@ -88,21 +90,18 @@ func New(app *giode.App) *Model {
 
 // changed tells the views the model moved on.
 func (m *Model) changed() {
+	// A scan with no volumes has a valid zero rowKey.
+	m.rowCache = nil
 	m.rowKey = rowKey{}
 	if m.Changed != nil {
 		m.Changed()
 	}
 }
 
-// Close releases the open device.
+// Close stops background jobs and releases the open device at shutdown.
 func (m *Model) Close() {
-	m.CancelScan()
-	m.CancelRecover()
+	m.closeSource()
 	m.CancelSpace()
 	m.CancelDupes()
 	m.CancelCleanup()
-	if m.Dev != nil {
-		m.Dev.Close()
-		m.Dev = nil
-	}
 }

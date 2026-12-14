@@ -1,0 +1,42 @@
+package shared
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/ui/icons"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+// ToolHeader opens a tool's first page: its icon, what it does and how.
+func ToolHeader(icon, title, sub string) giode.Element {
+	return <row style={{Width: "fill", Gap: theme.S4, Align: "start", Wrap: "nowrap"}}>
+		       <box style={{Width: 52, Height: 52, BorderRadius: 14, Align: "center", Justify: "center",
+			       Background: giode.Mix("theme.primary", "theme.surface", 0.14)}}>
+			       <icons.Icon props={icon, 26, "theme.primary"} />
+		       </box>
+		       <stack style={{FlexGrow: 1, Gap: theme.S2}}>
+			       <text style={theme.Hero()}>{title}</text>
+			       <box style={{MaxWidth: 640}}>
+				       <text style={theme.Secondary().With(giode.Styles{FontSize: 14, LineHeight: 21})}>{sub}</text>
+			       </box>
+		       </stack>
+	       </row>
+}
+
+// Page centers a tool's page and pads it, less on a phone.
+func Page(compact bool, kids ...giode.Element) giode.Element {
+	pad := theme.S8
+	if compact {
+		pad = theme.S4
+	}
+	return <box style={{Width: "fill", Justify: "center"}}>
+		       <stack style={{Width: "fill", MaxWidth: 1080, Padding: giode.UniformInset(pad), Gap: theme.S6}}>{...kids}</stack>
+	       </box>
+}
+
+// Section is a titled part of a page.
+func Section(title string, body ...giode.Element) giode.Element {
+	return <stack style={{Width: "fill", Gap: theme.S3}}>
+		       <text style={theme.Overline().With(giode.Styles{FontSize: 11})}>{title}</text>
+		       {...body}
+	       </stack>
+}

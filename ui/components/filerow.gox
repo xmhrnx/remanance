@@ -1,0 +1,73 @@
+package components
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/engine/fsys"
+	"github.com/xmhrnx/remanance/engine/recovery"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+// FileRow draws one row of the results table. compact drops the columns
+// for a phone, folding the size and state under the name.
+func FileRow(e *fsys.Entry, checked, selected, compact bool, s giode.PressState) giode.Element {
+	bg := ""
+	switch {
+	case selected:
+		bg = theme.Tint()
+	case s.Hovered:
+		bg = theme.Raised()
+	}
+	nameColor := "theme.text"
+	if e.State == fsys.Existing && !e.IsDir {
+		nameColor = giode.Mix("theme.text", "theme.surface", 0.72)
+	}
+	name := <text style={theme.Body().With(giode.Styles{Color: nameColor, TextOverflow: giode.TextOverflowEllipsis})}>{e.Name}</text>
+	size := ""
+	if !e.IsDir {
+		size = recovery.FormatBytes(e.Size)
+	}
+	row := giode.Styles{Width: -1, Height: -1, Align: giode.AlignCenter, Wrap: giode.WrapNoWrap, Gap: theme.S3,
+		Padding: giode.Inset{Left: 12, Right: theme.S4}, Background: bg, Cursor: giode.CursorPointer}
+	check := <box style={{Width: CheckZone - 12, Align: "center"}}>
+		         <CheckMark props={checked, s.Hovered} />
+	         </box>
+	if compact {
+		sub := size
+		if !e.IsDir {
+			sub += "  ·  " + StateLabel(e.State)
+		}
+		return <row style={row}>
+			       {check}
+			       <FileIcon props={e, 18} />
+			       <stack style={{FlexGrow: 1, Gap: 1}}>
+				       {name}
+				       <text style={theme.Caption()}>{sub}</text>
+			       </stack>
+		       </row>
+	}
+	return <row style={row}>
+		       {check}
+		       <FileIcon props={e, 18} />
+		       <box style={{FlexGrow: 1}}>{name}</box>
+		       <box style={{Width: ColSize, Justify: "end"}}>
+			       <text style={theme.Code()}>{size}</text>
+		       </box>
+		       <box style={{Width: ColModified}}>
+			       <text style={theme.Secondary().With(giode.Styles{FontSize: 12.5})}>{FormatTime(e.Modified)}</text>
+		       </box>
+		       <box style={{Width: ColState}}>
+			       <visible if={!e.IsDir}>
+				       <StatePill props={e.State} />
+			       </visible>
+			       <visible if={e.IsDir && e.HasDeleted()}>
+				       <Tag props={locales.T("filerow.has_deleted"), "theme.muted"} />
+			       </visible>
+		       </box>
+		       <box style={{Width: ColHealth}}>
+			       <visible if={!e.IsDir && e.State != fsys.Existing}>
+				       <HealthBar props={e.Health} />
+			       </visible>
+		       </box>
+	       </row>
+}

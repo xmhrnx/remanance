@@ -3,7 +3,7 @@ package androidusb
 import (
 	"strings"
 
-	"github.com/xmhrnx/giode/android"
+	"github.com/xmhrnx/giode/v2/system/android"
 
 	"github.com/xmhrnx/remanance/engine/disk"
 	"github.com/xmhrnx/remanance/engine/disk/usbmass"

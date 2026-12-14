@@ -1,0 +1,74 @@
+package cleanup
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/engine/cleanup"
+	"github.com/xmhrnx/remanance/engine/recovery"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/components"
+	"github.com/xmhrnx/remanance/ui/icons"
+	"github.com/xmhrnx/remanance/ui/screens/shared"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+func (c *Cleanup) content() giode.Element {
+	st := &c.m.Clean
+	compact := giode.Compact()
+	return <shared.Page props={compact}>
+		       <shared.ToolHeader props={"broom", locales.T("cleanup.free_up_space"), locales.T("cleanup.intro")} />
+		       <visible if={st.Space.Total > 0}>
+			       <c.drive />
+		       </visible>
+		       <visible if={st.Done != ""}>
+			       <components.Banner props={"check", "theme.success", st.Done, nil} />
+		       </visible>
+		       <visible if={st.Failed != nil}>
+			       <components.Banner props={"alert", "theme.danger", st.Failed.Error(), nil} />
+		       </visible>
+		       <visible if={st.Err != nil}>
+			       <components.Banner props={"alert", "theme.danger", st.Err.Error(), nil} />
+		       </visible>
+		       <visible if={st.Looking}>
+			       <c.looking />
+		       </visible>
+		       <visible if={!st.Looking && len(st.Groups) == 0 && st.Err == nil}>
+			       <components.EmptyState props={"check", locales.T("cleanup.nothing_to_clean"), locales.T("cleanup.nothing_here_can_go"), nil} />
+		       </visible>
+		       <visible if={!st.Looking && len(st.Groups) > 0}>
+			       <shared.Section props={locales.T("cleanup.what_can_go")}>{...c.groups()}</shared.Section>
+		       </visible>
+		       <shared.Section props={locales.T("cleanup.more_ways")}>
+			       <c.more props={compact} />
+		       </shared.Section>
+	       </shared.Page>
+}
+
+func (c *Cleanup) drive() giode.Element {
+	s := c.m.Clean.Space
+	used := float32(s.Total-s.Free) / float32(s.Total)
+	color := "theme.primary"
+	if s.Free < s.Total/10 {
+		color = "theme.danger"
+	}
+	return <components.Card props={giode.Styles{Width: -1, Gap: theme.S3}}>
+		       <row style={{Width: "fill", Gap: theme.S3, Align: "center", Wrap: "nowrap"}}>
+			       <icons.Icon props={"drive", 20, color} />
+			       <box style={{FlexGrow: 1}}>
+				       <text style={theme.Heading()}>{locales.T("cleanup.free_of", "free", recovery.FormatBytes(s.Free), "total", recovery.FormatBytes(s.Total))}</text>
+			       </box>
+			       <text style={theme.Caption().With(giode.Styles{MaxLines: 1})}>{cleanup.Drive()}</text>
+		       </row>
+		       <Progress props={used} style={{Height: 8, BorderRadius: 4, Color: color, Background: theme.Sunken()}} />
+	       </components.Card>
+}
+
+func (c *Cleanup) looking() giode.Element {
+	p := c.m.Clean.Progress
+	detail := locales.T("cleanup.found_so_far", "files", shared.Count(p.Files, "file"), "size", recovery.FormatBytes(p.Bytes))
+	return <components.Card props={giode.Styles{Width: -1, Gap: theme.S3, Align: giode.AlignCenter, Padding: giode.UniformInset(theme.S6)}}>
+		       <Spinner style={{Width: 32, Height: 32, Color: "theme.primary"}} />
+		       <text style={theme.Heading()}>{locales.T("cleanup.looking_in", "what", shared.Label(p.Kind.Label()))}</text>
+		       <text style={theme.Secondary()}>{detail}</text>
+		       {c.stop}
+	       </components.Card>
+}

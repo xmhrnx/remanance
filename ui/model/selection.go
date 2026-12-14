@@ -5,18 +5,30 @@ import "github.com/xmhrnx/remanance/engine/fsys"
 // Toggle checks or unchecks a file or folder for recovery; a folder
 // stands for everything recoverable in it.
 func (m *Model) Toggle(e *fsys.Entry) {
-	if m.Checked[e] {
+	m.setChecked(e, !m.IsChecked(e))
+}
+
+// A folder's checkbox applies to all its children. Record only choices
+// that differ from the parent, including exclusions in a checked folder.
+func (m *Model) setChecked(e *fsys.Entry, checked bool) {
+	if e.IsDir && len(m.Checked) > 0 {
+		e.Walk(func(child *fsys.Entry) bool {
+			delete(m.Checked, child)
+			return len(m.Checked) > 0
+		})
+	}
+	if checked == m.IsChecked(e.Parent) {
 		delete(m.Checked, e)
 	} else {
-		m.Checked[e] = true
+		m.Checked[e] = checked
 	}
 }
 
-// IsChecked reports whether e, or a folder above it, is checked.
+// IsChecked follows the closest explicit choice at or above e.
 func (m *Model) IsChecked(e *fsys.Entry) bool {
 	for c := e; c != nil; c = c.Parent {
-		if m.Checked[c] {
-			return true
+		if checked, ok := m.Checked[c]; ok {
+			return checked
 		}
 	}
 	return false
@@ -34,11 +46,7 @@ func (m *Model) CheckAll() {
 		}
 	}
 	for _, e := range rows {
-		if all {
-			delete(m.Checked, e)
-		} else {
-			m.Checked[e] = true
-		}
+		m.setChecked(e, !all)
 	}
 }
 
@@ -57,19 +65,24 @@ func (m *Model) Selection() (files int, size int64) {
 }
 
 func (m *Model) eachChecked(fn func(*fsys.Entry)) {
-	seen := map[*fsys.Entry]bool{}
 	f := m.Filter
 	f.Query = ""
-	for top := range m.Checked {
+	for top, checked := range m.Checked {
+		if !checked {
+			continue
+		}
 		top.Walk(func(e *fsys.Entry) bool {
-			if e.IsDir {
-				return e == top || f.keep(e) || f.Show == ShowAll
+			// Each explicit choice handles its own subtree.
+			if _, explicit := m.Checked[e]; e != top && explicit {
+				return false
 			}
-			if !seen[e] && e.Recoverable() && (e == top || f.keep(e)) {
-				seen[e] = true
+			if e.IsDir {
+				return true
+			}
+			if e.Recoverable() && (e == top || f.keep(e)) {
 				fn(e)
 			}
-			return true
+			return false
 		})
 	}
 }

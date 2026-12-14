@@ -1,0 +1,16 @@
+package scanning
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/components"
+	"github.com/xmhrnx/remanance/ui/model"
+)
+
+// NewScanning builds the scan screen.
+func NewScanning(m *model.Model) *Scanning {
+	s := &Scanning{m: m}
+	s.stop = <components.SecondaryButton props={locales.T("scanning.stop_and_show_results"), "stop"} onClick={m.CancelScan} />
+	s.view = <Scroll props={s.content} style={{ScrollBar: giode.ScrollBar{AutoHide: true}}} />
+	return s
+}

@@ -1,0 +1,29 @@
+package results
+
+import "github.com/xmhrnx/giode/v2"
+
+// View lays out the screen.
+func (r *Results) View() giode.Element {
+	compact := giode.Compact()
+	files, size := r.syncControls(compact)
+	return <stack style={{Width: "fill", Height: "fill"}}>
+		       <r.summary compact={compact} />
+		       <visible if={compact}>
+			       <r.table compact={true} />
+		       </visible>
+		       <visible if={!compact}>
+			       <row style={{Width: "fill", FlexGrow: 1, Wrap: "nowrap"}}>
+				       <r.sidebar />
+				       <box style={{FlexGrow: 1, Height: "fill"}}>
+					       <r.table compact={false} />
+				       </box>
+				       <box style={{Width: 320, Height: "fill", Background: "theme.surface", BorderWidth: 1, BorderColor: "theme.border"}}>
+					       <r.preview.View props={r.m.Dev, r.m.Preview} />
+				       </box>
+			       </row>
+		       </visible>
+		       <r.bar props={files, size, compact} />
+		       {r.sheet}
+		       <r.dialog.View />
+	       </stack>
+}

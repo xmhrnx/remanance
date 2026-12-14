@@ -1,0 +1,23 @@
+package results
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/engine/scan"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/components"
+	"github.com/xmhrnx/remanance/ui/model"
+)
+
+func (r *Results) empty() giode.Element {
+	switch {
+	case r.m.Folder == nil && r.m.Mode == scan.Quick:
+		return <components.EmptyState props={"search", locales.T("results.no_file_system_could_be_read"), locales.T("results.the_drive_may_have_been_formatted"), r.deep} />
+	case r.m.Folder == nil:
+		return <components.EmptyState props={"search", locales.T("results.nothing_was_found"), locales.T("results.every_sector_was_read_but_nothing"), nil} />
+	case r.m.Searching():
+		return <components.EmptyState props={"search", locales.T("results.no_matches"), locales.T("results.nothing_here_matches_the_search_and"), nil} />
+	case r.m.Filter.Show == model.ShowDeleted:
+		return <components.EmptyState props={"check", locales.T("results.no_deleted_files_here"), locales.T("results.this_folder_has_no_deleted_files"), nil} />
+	}
+	return <components.EmptyState props={"folder-open", locales.T("results.this_folder_is_empty"), "", nil} />
+}

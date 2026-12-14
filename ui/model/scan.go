@@ -40,12 +40,13 @@ func (m *Model) StartScan(mode scan.Mode) {
 	ctx, cancel := context.WithCancel(context.Background())
 	m.cancel = cancel
 	dev := m.Dev
+	opts := scan.Options{Mode: mode, Folder: m.Within}
 	started := time.Now()
 	release := keepRunning(m.App, locales.T("scan.scanning_for_deleted_files"))
 	go func() {
 		defer release()
 		var progress latest[scan.Progress]
-		res, err := scan.Run(ctx, dev, scan.Options{Mode: mode, Folder: m.Within}, func(p scan.Progress) {
+		res, err := scan.Run(ctx, dev, opts, func(p scan.Progress) {
 			progress.post(m.App, p, func(p scan.Progress) {
 				if m.Scanning {
 					m.Progress = p

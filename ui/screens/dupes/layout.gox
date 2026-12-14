@@ -1,0 +1,22 @@
+package dupes
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/screens/shared"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+func (d *Dupes) running() giode.Element {
+	p := d.m.Dupes.Progress
+	frac, detail := progressDetails(p)
+	return <stack style={{Width: "fill", Height: "fill", Align: "center", Justify: "center", Gap: theme.S4, Padding: giode.UniformInset(theme.S6)}}>
+		       <Spinner style={{Width: 36, Height: 36, Color: "theme.primary"}} />
+		       <text style={theme.Title()}>{locales.T("common.ongoing", "what", shared.Label(p.Phase.Label()))}</text>
+		       <box style={{Width: 360}}>
+			       <Progress props={frac} style={{Height: 6, BorderRadius: 3, Color: "theme.primary", Background: theme.Sunken()}} />
+		       </box>
+		       <text style={theme.Secondary()}>{detail}</text>
+		       {d.stop}
+	       </stack>
+}

@@ -1,0 +1,78 @@
+package cleanup
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/engine/recovery"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/components"
+	"github.com/xmhrnx/remanance/ui/icons"
+	"github.com/xmhrnx/remanance/ui/screens/shared"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+func (c *Cleanup) groups() []giode.Element {
+	cards := make([]giode.Element, len(c.m.Clean.Groups))
+	for i, g := range c.m.Clean.Groups {
+		row := groupRow{screen: c, group: g, checked: c.m.CleanGroupChecked(g)}
+		cards[i] = <row.card />
+	}
+	return cards
+}
+
+func (g groupRow) card() giode.Element {
+	label := shared.Label(g.group.Kind.Label())
+	return <components.Card props={giode.Styles{Width: -1, Gap: theme.S2, Padding: giode.SymmetricInset(theme.S3, theme.S3), BoxShadow: giode.BoxShadow{}}}>
+		       <row style={{Width: "fill", Gap: theme.S2, Align: "center", Wrap: "nowrap"}}>
+			       <components.KeyedPressable props={"clean-check", g.group.Kind} content={g.check} onClick={g.toggle} label={label} />
+			       <box style={{FlexGrow: 1}}>
+				       <components.KeyedPressable
+					       props={"clean-head", g.group.Kind}
+					       content={g.heading}
+					       onClick={g.expand}
+					       label={locales.T("cleanup.show_what_s_in", "what", label)}
+				       />
+			       </box>
+		       </row>
+		       <visible if={g.expanded()}>
+			       {...g.items()}
+			       <visible if={len(g.group.Items) > maxCleanRows}>
+				       <text style={theme.Caption().With(giode.Styles{Padding: giode.Inset{Left: theme.S2}})}>{locales.T("cleanup.and_more", "n", len(g.group.Items)-maxCleanRows)}</text>
+			       </visible>
+		       </visible>
+	       </components.Card>
+}
+
+func (g groupRow) check(s giode.PressState) giode.Element {
+	return <box style={{Padding: giode.UniformInset(theme.S2)}}>
+		       <components.CheckMark props={g.checked > 0, s.Hovered} />
+	       </box>
+}
+
+func (g groupRow) heading(s giode.PressState) giode.Element {
+	kind := g.group.Kind
+	emphasis := theme.Body().With(giode.Styles{FontSize: 14, FontWeight: giode.FontWeightSemiBold})
+	title := emphasis
+	if s.Hovered {
+		title.Color = "theme.primary"
+	}
+	return <row style={{Width: "fill", Gap: theme.S3, Align: "center", Wrap: "nowrap"}}>
+		       <box style={{Width: 36, Height: 36, BorderRadius: theme.Radius, Align: "center", Justify: "center",
+			       Background: giode.Mix("theme.primary", "theme.surface", 0.12)}}>
+			       <icons.Icon props={cleanKinds[kind].icon, 18, "theme.primary"} />
+		       </box>
+		       <stack style={{FlexGrow: 1, Gap: 3}}>
+			       <text style={title}>{shared.Label(kind.Label())}</text>
+			       <text style={theme.Caption()}>{cleanKinds[kind].about}</text>
+		       </stack>
+		       <stack style={{Gap: 3, Align: "end"}}>
+			       <text style={emphasis}>{recovery.FormatBytes(g.group.Size())}</text>
+			       <text style={theme.Caption().With(giode.Styles{MaxLines: 1})}>{g.status()}</text>
+		       </stack>
+		       <visible if={g.expanded()}>
+			       <icons.Icon props={"chevron-up", 16, "theme.muted"} />
+		       </visible>
+		       <visible if={!g.expanded()}>
+			       <icons.Icon props={"chevron-down", 16, "theme.muted"} />
+		       </visible>
+	       </row>
+}

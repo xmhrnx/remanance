@@ -1,0 +1,49 @@
+package dupes
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/components"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+func (d *Dupes) results() giode.Element {
+	st := &d.m.Dupes
+	n, size := d.m.DupesChecked()
+	return <stack style={{Width: "fill", Height: "fill"}}>
+		       <resultsBar>
+			       {d.back}
+			       <box style={{FlexGrow: 1}}>
+				       <text style={theme.Heading().With(giode.Styles{FontSize: 15})}>{d.summary()}</text>
+			       </box>
+			       <visible if={!giode.Compact()}>{d.show}</visible>
+		       </resultsBar>
+		       <visible if={st.Done != ""}>
+			       <components.Banner props={"check", "theme.success", st.Done, nil} />
+		       </visible>
+		       <visible if={st.Err != nil}>
+			       <components.Banner props={"alert", "theme.danger", st.Err.Error(), nil} />
+		       </visible>
+		       <box style={{Width: "fill", FlexGrow: 1}}>
+			       <visible if={len(st.Groups) == 0}>
+				       <components.EmptyState props={"check", locales.T("dupes.no_duplicates_found"), locales.T("dupes.every_file_in_these_folders_is"), nil} />
+			       </visible>
+			       <visible if={len(st.Groups) > 0}>
+				       <box style={{Width: "fill", Height: "fill", Padding: giode.SymmetricInset(theme.S4, 0)}}>{d.list}</box>
+			       </visible>
+		       </box>
+		       <resultsBar>
+			       <box style={{FlexGrow: 1}}>
+				       <text style={theme.Secondary()}>{selectionSummary(n, size)}</text>
+			       </box>
+			       {d.remove.Disabled(n == 0 || st.Removing).Label(removalLabel(st.Removing))}
+		       </resultsBar>
+	       </stack>
+}
+
+func resultsBar(children ...giode.Element) giode.Element {
+	return <row style={{Width: "fill", Gap: theme.S3, Align: "center", Wrap: "nowrap", Padding: giode.SymmetricInset(theme.S4, theme.S3),
+		       Background: "theme.surface", BorderWidth: 1, BorderColor: "theme.border"}}>
+		       {...children}
+	       </row>
+}

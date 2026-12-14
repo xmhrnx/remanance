@@ -1,0 +1,50 @@
+package results
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/engine/recovery"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/components"
+	"github.com/xmhrnx/remanance/ui/platform"
+	"github.com/xmhrnx/remanance/ui/screens/shared"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+func (d *RecoverDialog) setup() giode.Element {
+	files, size := d.m.Selection()
+	err := d.validate(files)
+	return <stack style={{Width: "fill", Gap: theme.S5}}>
+		       <d.header
+			       icon="recover"
+			       color="theme.primary"
+			       title={locales.T("recoverdialog.title", "files", shared.Count(files, "file"))}
+			       sub={locales.T("recoverdialog.to_copy", "size", recovery.FormatBytes(size))}
+		       />
+		       <visible if={platform.ChooseDestination}>
+			       <stack style={{Gap: theme.S2}}>
+				       <text style={theme.Overline()}>{locales.T("recoverdialog.save_into")}</text>
+				       <row style={{Width: "fill", Gap: theme.S2, Align: "center", Wrap: "nowrap"}}>
+					       <box style={{FlexGrow: 1}}>{d.dest}</box>
+					       {d.choose}
+				       </row>
+			       </stack>
+		       </visible>
+		       {d.folders}
+		       <visible if={platform.ChooseDestination && err != nil && d.dest.Text() != ""}>
+			       <components.Banner props={"alert", "theme.danger", capitalize(err.Error()), nil} />
+		       </visible>
+		       <visible if={platform.ChooseDestination && err == nil}>
+			       <components.Banner props={"shield", "theme.success", d.destinationNote(), nil} />
+		       </visible>
+		       <visible if={!platform.ChooseDestination}>
+			       <components.Banner props={"folder", "theme.info", platform.DestinationNote(), nil} />
+		       </visible>
+		       <visible if={d.m.RecoverErr != nil}>
+			       <components.Banner props={"alert", "theme.danger", d.m.RecoverErr.Error(), nil} />
+		       </visible>
+		       <row style={{Width: "fill", Gap: theme.S2, Justify: "end"}}>
+			       {d.cancel}
+			       {d.start}
+		       </row>
+	       </stack>
+}

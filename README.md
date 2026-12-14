@@ -227,13 +227,21 @@ line stays in English.
 
 ## Building
 
-DataDoc is written in Go. The UI uses
-[giode](https://github.com/xmhrnx/giode), and installers are built
-with [giode-cli](https://github.com/xmhrnx/giode-cli).
+DataDoc uses Go 1.26.6 and [Giode v2](https://github.com/xmhrnx/giode).
+Install the matching CLI and the [native build dependencies](https://github.com/xmhrnx/giode/blob/main/docs/getting-started.md).
+Make sure your Go binary directory is on your PATH.
 
 ```bash
-go run ./cmd/datadoc
+go install github.com/xmhrnx/giode/v2/cli/cmd/giode@v2.0.23-alpha.1
+giode fmt -check ui
+giode test ./...
+giode run
 ```
+
+Views live in `.gox` files under `ui/shell`, `ui/screens/<feature>`,
+`ui/components` and `ui/icons`. Use `giode fmt -w ui` after editing.
+The CLI compiles GOX in a temporary overlay. Plain Go commands ignore
+those files and can still run the engine tests and command-line app.
 
 ```bash
 giode build windows-installer dmg deb android

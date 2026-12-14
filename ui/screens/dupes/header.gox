@@ -1,0 +1,24 @@
+package dupes
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/engine/dupes"
+	"github.com/xmhrnx/remanance/engine/recovery"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/icons"
+	"github.com/xmhrnx/remanance/ui/screens/shared"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+func (d *Dupes) header(g dupes.Group) giode.Element {
+	icon, color, detail := groupDetails(g)
+	return <row style={{Width: "fill", Height: "fill", Gap: theme.S3, Align: "end", Wrap: "nowrap",
+		       Padding: giode.Inset{Left: theme.S2, Right: theme.S3, Bottom: theme.S2}}}>
+		       <icons.Icon props={icon, 16, color} />
+		       <text style={theme.Body().With(giode.Styles{FontSize: 13, FontWeight: giode.FontWeightSemiBold})}>{shared.Label(g.Kind.Label())}</text>
+		       <box style={{FlexGrow: 1}}>
+			       <text style={theme.Caption()}>{detail}</text>
+		       </box>
+		       <text style={theme.Caption().With(giode.Styles{Color: "theme.primary"})}>{locales.T("dupes.extra", "size", recovery.FormatBytes(g.Wasted()))}</text>
+	       </row>
+}

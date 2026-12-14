@@ -1,0 +1,43 @@
+package cleanup
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/components"
+	"github.com/xmhrnx/remanance/ui/model"
+	"github.com/xmhrnx/remanance/ui/screens/shared"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+func (c *Cleanup) more(compact bool) giode.Element {
+	size := giode.Styles{Width: 300, Height: 72}
+	if compact {
+		size = giode.Styles{Width: -1, Height: 64}
+	}
+	return <row style={{Width: "fill", Gap: theme.S3}}>
+		       <box style={size}>
+			       <components.KeyedPressable
+				       props={"clean-more", "space"}
+				       content={spaceLink}
+				       onClick={c.openTool(model.ToolSpace)}
+				       label={locales.T("tool.disk_space")}
+			       />
+		       </box>
+		       <box style={size}>
+			       <components.KeyedPressable
+				       props={"clean-more", "dupes"}
+				       content={dupesLink}
+				       onClick={c.openTool(model.ToolDupes)}
+				       label={locales.T("tool.duplicates")}
+			       />
+		       </box>
+	       </row>
+}
+
+func spaceLink(s giode.PressState) giode.Element {
+	return <shared.PlaceCard props={"chart", locales.T("tool.disk_space"), locales.T("cleanup.see_what_takes_the_most_room"), s} />
+}
+
+func dupesLink(s giode.PressState) giode.Element {
+	return <shared.PlaceCard props={"copy", locales.T("tool.duplicates"), locales.T("cleanup.find_copies_of_the_same_file"), s} />
+}

@@ -1,0 +1,39 @@
+package space
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/engine/recovery"
+	"github.com/xmhrnx/remanance/engine/space"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/components"
+	"github.com/xmhrnx/remanance/ui/platform"
+	"github.com/xmhrnx/remanance/ui/screens/shared"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+// legend sums the folder's files by kind, largest first.
+func (s *Space) legend(n *space.Node) giode.Element {
+	var items []giode.Element
+	for _, k := range s.legendKinds(n) {
+		items = append(items, <components.KindSwatch props={k.Kind, locales.T("space.kind_size", "kind", shared.Label(k.Kind.Label()), "size", recovery.FormatBytes(k.Size))} />)
+	}
+	return <row style={{Width: "fill", Gap: theme.S4, Align: "center"}}>{...items}</row>
+}
+
+// selection is the selected item's details and actions.
+func (s *Space) selection() giode.Element {
+	n := s.m.Space.Selected
+	if n == nil {
+		return <text style={theme.Caption()}>{locales.T("space.click_a_tile_or_a_row")}</text>
+	}
+	return <components.Card props={giode.Styles{Width: -1, Padding: giode.UniformInset(theme.S4), Gap: theme.S2, BoxShadow: giode.BoxShadow{}}}>
+		       <text style={theme.Heading().With(giode.Styles{FontSize: 15, MaxLines: 2})}>{n.Name}</text>
+		       <text style={theme.Caption()}>{recovery.FormatBytes(n.Size) + " · " + nodeKind(n)}</text>
+		       <text style={theme.Caption().With(giode.Styles{FontSize: 11, MaxLines: 2, TextOverflow: giode.TextOverflowEllipsis})}>{n.Path}</text>
+		       <row style={{Gap: theme.S2, Padding: giode.Inset{Top: theme.S1}}}>
+			       <visible if={n.IsDir}>{s.open}</visible>
+			       <visible if={platform.CanReveal}>{s.reveal}</visible>
+			       {s.remove}
+		       </row>
+	       </components.Card>
+}

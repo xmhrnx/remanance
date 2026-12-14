@@ -1,0 +1,11 @@
+package drives
+
+import "github.com/xmhrnx/giode/v2"
+
+func (d *Drives) View() giode.Element {
+	d.syncControls()
+	return <stack style={{Width: "fill", Height: "fill"}}>
+		       <box style={{Width: "fill", FlexGrow: 1}}>{d.view}</box>
+		       <d.bar />
+	       </stack>
+}

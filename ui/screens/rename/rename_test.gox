@@ -1,0 +1,52 @@
+package rename
+
+import (
+	"image"
+	"os"
+	"path/filepath"
+	"testing"
+
+	"gioui.org/layout"
+	"gioui.org/op"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui"
+	"github.com/xmhrnx/remanance/ui/model"
+)
+
+func TestRenamePreviewSelection(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "photo.jpg")
+	if err := os.WriteFile(path, nil, 0600); err != nil {
+		t.Fatal(err)
+	}
+	m := model.New(nil)
+	r := <NewRename props={m} />
+	m.OpenRenameFolder(dir)
+	r.View()
+	if !r.apply.IsDisabled() {
+		t.Fatal("unchanged names should disable rename")
+	}
+	r.pattern.ChangeText("image-{n}")
+	r.View()
+	if r.apply.IsDisabled() || len(m.Rename.Plan) != 1 || m.Rename.Plan[0].New != "image-1.jpg" {
+		t.Fatalf("editing the pattern should enable renaming, got %+v", m.Rename.Plan)
+	}
+	for _, skipped := range []bool{true, false} {
+		row, ok := r.row(0).(*giode.PressableElement)
+		if !ok {
+			t.Fatal("preview row disappeared")
+		}
+		row.Click()
+		r.View()
+		if m.Rename.Skip[path] != skipped || r.apply.IsDisabled() != skipped {
+			t.Fatalf("clicking the preview should change selection and button state, want skipped=%t", skipped)
+		}
+	}
+	r.reset.Click()
+	// Button clicks are processed during layout.
+	ui.Frame(layout.Context{Ops: new(op.Ops), Constraints: layout.Exact(image.Pt(1280, 820))}, r.View())
+	r.View()
+	if !r.apply.IsDisabled() || r.pattern.Text() != "{name}" {
+		t.Fatal("reset should restore the original file name")
+	}
+}

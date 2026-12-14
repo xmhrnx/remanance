@@ -1,0 +1,57 @@
+package components
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/icons"
+	"github.com/xmhrnx/remanance/ui/model"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+// FileHeader is the table's column header. Clicking a column's label
+// calls onSort with it; the column the table is sorted by shows an
+// arrow pointing the way it runs.
+func FileHeader(check giode.Element, order model.Order, onSort func(model.Column)) giode.Element {
+	h := func(c model.Column, label string, w int, end bool) giode.Element {
+		st := giode.Styles{Height: -1}
+		if w > 0 {
+			st.Width = properties.Width(w)
+		} else {
+			st.FlexGrow = 1
+		}
+		content := func(s giode.PressState) giode.Element {
+			color := "theme.muted"
+			if s.Hovered || order.Column == c {
+				color = "theme.text"
+			}
+			arrow := "chevron-up"
+			if order.Desc {
+				arrow = "chevron-down"
+			}
+			row := giode.Styles{Width: -1, Height: -1, Gap: 3, Align: giode.AlignCenter, Wrap: giode.WrapNoWrap, Cursor: giode.CursorPointer}
+			if end {
+				row.Justify = giode.JustifyEnd
+			}
+			return <row style={row}>
+				       <text style={theme.Overline().With(giode.Styles{Color: color})}>{label}</text>
+				       <visible if={order.Column == c}>
+					       <icons.Icon props={arrow, 13, "theme.primary"} />
+				       </visible>
+			       </row>
+		}
+		return <box style={st}>
+			       <KeyedPressable props={"sort", c} content={content} onClick={func(giode.ClickEvent) { onSort(c) }} label={locales.T("filerow.sort_by_column", "column", label)} />
+		       </box>
+	}
+	return <row style={{Width: "fill", Height: 34, Align: "center", Wrap: "nowrap", Gap: theme.S3,
+		       Padding: giode.Inset{Left: 12, Right: theme.S4}}}>
+		       <box style={{Width: CheckZone - 12, Align: "center"}}>{check}</box>
+		       <box style={{Width: 18}} />
+		       <h props={model.ColName, locales.T("filerow.name"), 0, false} />
+		       <h props={model.ColSize, locales.T("filerow.size"), ColSize, true} />
+		       <h props={model.ColModified, locales.T("filerow.modified"), ColModified, false} />
+		       <h props={model.ColState, locales.T("filerow.state"), ColState, false} />
+		       <h props={model.ColHealth, locales.T("filerow.recovery"), ColHealth, false} />
+	       </row>
+}

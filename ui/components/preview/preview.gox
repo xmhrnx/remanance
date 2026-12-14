@@ -1,0 +1,22 @@
+package preview
+
+import (
+	"io"
+
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/engine/fsys"
+)
+
+// NewPreview returns an empty preview panel.
+func NewPreview(app *giode.App) *Preview {
+	p := &Preview{app: app}
+	p.view = <Scroll props={p.body} style={{ScrollBar: giode.ScrollBar{AutoHide: true}}} />
+	return p
+}
+
+// View shows e, read from dev.
+func (p *Preview) View(dev io.ReaderAt, e *fsys.Entry) giode.Element {
+	p.load(dev, e)
+
+	return <box style={{Width: "fill", Height: "fill"}}>{p.view}</box>
+}

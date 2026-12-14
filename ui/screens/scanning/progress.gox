@@ -1,0 +1,49 @@
+package scanning
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/engine/scan"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/components"
+	"github.com/xmhrnx/remanance/ui/components/charts"
+	"github.com/xmhrnx/remanance/ui/screens/shared"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+func (s *Scanning) content() giode.Element {
+	p := s.m.Progress
+	compact := giode.Compact()
+	size, cols, pad := 280, 80, theme.S8
+	if compact {
+		size, cols, pad = 220, 40, theme.S4
+	}
+	return <box style={{Width: "fill", Justify: "center"}}>
+		       <stack style={{Width: "fill", MaxWidth: 920, Padding: giode.UniformInset(pad), Gap: theme.S6, Align: "center"}}>
+			       <stack style={{Gap: 4, Align: "center"}}>
+				       <text style={theme.Title().With(giode.Styles{TextAlign: giode.TextAlignCenter})}>{s.title()}</text>
+				       <text style={theme.Secondary()}>{s.reading()}</text>
+			       </stack>
+			       <s.ring.View fraction={p.Fraction} size={size} active={s.m.Scanning}>
+				       <stack style={{Align: "center", Gap: 4}}>
+					       <text style={theme.Figure(46).With(giode.Styles{FontWeight: giode.FontWeightBold})}>{int(p.Fraction * 100)}%</text>
+					       <box style={{MaxWidth: size - 70}}>
+						       <text style={theme.Secondary().With(giode.Styles{TextAlign: giode.TextAlignCenter})}>{shared.Label(string(p.Phase))}</text>
+					       </box>
+				       </stack>
+			       </s.ring.View>
+			       <text style={theme.Code()}>{s.speed()}</text>
+			       <s.stats compact={compact} />
+			       <visible if={s.m.Mode == scan.Deep}>
+				       <components.Card props={giode.Styles{Width: -1, Gap: theme.S4}}>
+					       <row style={{Width: "fill", Align: "center", Justify: "space-between"}}>
+						       <text style={theme.Heading()}>{locales.T("scanning.sector_map")}</text>
+						       <text style={theme.Caption().With(giode.Styles{Color: "theme.danger"})}>{badLine(p.BadBytes)}</text>
+					       </row>
+					       <charts.SectorMap props={p.Map, cols, s.current()} />
+					       <charts.SectorLegend />
+				       </components.Card>
+			       </visible>
+			       {s.stop}
+		       </stack>
+	       </box>
+}

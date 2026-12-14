@@ -1,0 +1,14 @@
+package components
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/engine/space"
+)
+
+// KindSwatch is a kind's color and name, for the legend.
+func KindSwatch(k space.Kind, label string) giode.Element {
+	return <row style={{Gap: 6, Align: "center", Wrap: "nowrap"}}>
+		       <box style={{Width: 9, Height: 9, BorderRadius: 2, Background: KindColor(k)}} />
+		       <text style={{FontSize: 12, Color: "theme.muted"}}>{label}</text>
+	       </row>
+}

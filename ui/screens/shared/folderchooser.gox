@@ -1,0 +1,78 @@
+package shared
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/components"
+	"github.com/xmhrnx/remanance/ui/icons"
+	"github.com/xmhrnx/remanance/ui/model"
+	"github.com/xmhrnx/remanance/ui/platform"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+// NewFolderChooser returns a chooser that calls pick with the folder
+// chosen; scope keeps its cards apart from other choosers'.
+func NewFolderChooser(m *model.Model, scope, action string, pick func(string)) *FolderChooser {
+	c := &FolderChooser{m: m, scope: scope, pick: pick}
+	c.path = <Input.Text props={locales.T("folderchooser.or_type_a_folder_s_path")} style={{FontSize: 13, Padding: "9 10", BorderRadius: theme.Radius}} submit={func(string) { c.typed() }} />
+	c.submit = <components.SecondaryButton props={action, "arrow-right"} onClick={c.typed} />
+	return c
+}
+
+// View lays out the cards and the field.
+func (c *FolderChooser) View(compact bool) giode.Element {
+	c.refreshPlaces()
+	width := giode.Styles{Width: 236, Height: 72}
+	if compact {
+		width = giode.Styles{Width: -1, Height: 64}
+	}
+	var cards []giode.Element
+	for _, pl := range c.places {
+		cards = append(cards, <box style={width}>
+			                      <components.KeyedPressable props={c.scope, pl.Path} content={placeContent(pl.Icon, pl.Label, pl.Path)} onClick={c.selectPlace(pl.Path)} label={pl.Label} />
+		                      </box>)
+	}
+	return <stack style={{Width: "fill", Gap: theme.S3}}>
+		       <row style={{Width: "fill", Gap: theme.S3}}>
+			       {...cards}
+			       <visible if={platform.PicksFolders}>
+				       <box style={width}>
+					       <components.KeyedPressable props={c.scope, "browse"} content={placeContent("plus", locales.T("folderchooser.another_folder"), locales.T("folderchooser.choose_any_folder"))} onClick={c.browse} label={locales.T("folderchooser.choose_another_folder")} />
+				       </box>
+			       </visible>
+		       </row>
+		       <visible if={platform.PicksFolders}>
+			       <row style={{Width: "fill", Gap: theme.S2, Align: "center", Wrap: "nowrap"}}>
+				       <box style={{FlexGrow: 1, MaxWidth: 480}}>{c.path}</box>
+				       {c.submit}
+			       </row>
+		       </visible>
+		       <visible if={c.err != ""}>
+			       <text style={theme.Caption().With(giode.Styles{Color: "theme.danger"})}>{c.err}</text>
+		       </visible>
+	       </stack>
+}
+
+// PlaceCard is a folder or drive to choose.
+func PlaceCard(icon, title, sub string, s giode.PressState) giode.Element {
+	st := components.CardStyles().With(giode.Styles{Width: -1, Height: -1, FlexDirection: giode.FlexDirectionRow, Wrap: giode.WrapNoWrap, Align: giode.AlignCenter,
+		Gap: theme.S3, Padding: giode.SymmetricInset(theme.S4, theme.S3), BoxShadow: giode.BoxShadow{}, BorderRadius: theme.Radius})
+	if s.Hovered {
+		st.Background = theme.Raised()
+		st.BorderColor = giode.Mix("theme.primary", "theme.border", 0.4)
+	}
+	return <box style={st}>
+		       <box style={{Width: 36, Height: 36, BorderRadius: theme.Radius, Align: "center", Justify: "center",
+			       Background: giode.Mix("theme.primary", "theme.surface", 0.12)}}>
+			       <icons.Icon props={icon, 18, "theme.primary"} />
+		       </box>
+		       <stack style={{FlexGrow: 1, Gap: 2}}>
+			       <text style={theme.Body().With(giode.Styles{FontSize: 13.5, FontWeight: giode.FontWeightSemiBold, MaxLines: 1, TextOverflow: giode.TextOverflowEllipsis})}>{title}</text>
+			       <text style={theme.Caption().With(giode.Styles{MaxLines: 1, TextOverflow: giode.TextOverflowEllipsis})}>{sub}</text>
+		       </stack>
+	       </box>
+}
+
+func placeContent(icon, title, sub string) func(giode.PressState) giode.Element {
+	return func(s giode.PressState) giode.Element { return <PlaceCard props={icon, title, sub, s} /> }
+}

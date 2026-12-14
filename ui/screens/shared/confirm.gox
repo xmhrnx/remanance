@@ -1,0 +1,41 @@
+package shared
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/components"
+	"github.com/xmhrnx/remanance/ui/icons"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+// NewConfirm builds the dialog, closed.
+func NewConfirm() *Confirm {
+	c := &Confirm{}
+	c.dlg = <Dialog props={&c.open, c.content} style={{Width: "fill", MaxWidth: 440, BorderRadius: theme.RadiusLarge, Padding: giode.UniformInset(theme.S6),
+		        Background: "theme.surface", BorderWidth: 1, BorderColor: "theme.border"}} />
+	c.yes = <components.PrimaryButton props={"", "trash"} onClick={c.accept} />
+	c.no = <components.GhostButton props={locales.T("confirm.cancel"), ""} onClick={c.close} />
+	return c
+}
+
+// View places the dialog; it takes no space while closed.
+func (c *Confirm) View() giode.Element { return c.dlg }
+
+func (c *Confirm) content() giode.Element {
+	return <stack style={{Width: "fill", Gap: theme.S4}}>
+		       <row style={{Gap: theme.S3, Align: "center", Wrap: "nowrap"}}>
+			       <box style={{Width: 40, Height: 40, BorderRadius: 12, Align: "center", Justify: "center",
+				       Background: giode.Mix("theme.danger", "theme.surface", 0.14)}}>
+				       <icons.Icon props={"trash", 20, "theme.danger"} />
+			       </box>
+			       <box style={{FlexGrow: 1}}>
+				       <text style={theme.Heading()}>{c.title}</text>
+			       </box>
+		       </row>
+		       <text style={theme.Secondary()}>{c.message}</text>
+		       <row style={{Width: "fill", Gap: theme.S2, Justify: "end"}}>
+			       {c.no}
+			       {c.yes}
+		       </row>
+	       </stack>
+}

@@ -3,7 +3,8 @@ package model
 import (
 	"sync"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/system/power"
 )
 
 // keepRunning keeps a long job going while the app is out of sight: on
@@ -11,7 +12,7 @@ import (
 // back, so the system doesn't freeze or end it mid-scan; on desktops it
 // holds off idle sleep. The returned func ends it.
 func keepRunning(app *giode.App, reason string) func() {
-	release, err := app.KeepAlive(reason)
+	release, err := power.KeepAlive(app, reason)
 	if err != nil {
 		return func() {}
 	}

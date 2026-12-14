@@ -1,0 +1,58 @@
+package results
+
+import (
+	"errors"
+	"os"
+	"testing"
+
+	"github.com/xmhrnx/giode/v2/system/files"
+	"github.com/xmhrnx/remanance/engine/fsys"
+	"github.com/xmhrnx/remanance/ui/model"
+)
+
+func TestRecoverDialogFolderPicker(t *testing.T) {
+	m := model.New(nil)
+	d := <NewRecoverDialog props={m} />
+	d.Open()
+	old := d.dest.Text()
+	if !d.folders.Checked() {
+		t.Fatal("expected keep folders to be checked by default")
+	}
+	d.pickedFolder("", files.ErrCanceled)
+	if d.dest.Text() != old || m.RecoverErr != nil {
+		t.Fatal("canceling should preserve the destination without an error")
+	}
+	d.pickedFolder("", os.ErrPermission)
+	if d.dest.Text() != old || !errors.Is(m.RecoverErr, os.ErrPermission) {
+		t.Fatal("expected a visible picker error without losing the destination")
+	}
+	dir := t.TempDir()
+	d.pickedFolder(dir, nil)
+	if d.dest.Text() != dir || m.RecoverErr != nil {
+		t.Fatal("a successful choice should update the destination and clear the error")
+	}
+	d.close()
+	d.pickedFolder(old, nil)
+	if d.dest.Text() != dir {
+		t.Fatal("a late picker result changed a closed dialog")
+	}
+}
+
+func TestSelectionEnablesRecovery(t *testing.T) {
+	m := model.New(nil)
+	r := <NewResults props={m} />
+	r.View()
+	if !r.recover.IsDisabled() {
+		t.Fatal("recover was active with no selection")
+	}
+	m.Toggle(&fsys.Entry{Name: "notes.txt", Size: 4, Inline: []byte("text")})
+	r.View()
+	if r.recover.IsDisabled() {
+		t.Fatal("recover was disabled after selecting a file")
+	}
+	m.ClearChecked()
+	r.View()
+	if !r.recover.IsDisabled() {
+		t.Fatal("clearing the selection should disable recovery")
+	}
+}

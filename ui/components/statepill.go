@@ -1,7 +1,6 @@
 package components
 
 import (
-	"github.com/xmhrnx/giode"
 	"github.com/xmhrnx/remanance/engine/fsys"
 	"github.com/xmhrnx/remanance/locales"
 )
@@ -31,6 +30,3 @@ func StateLabel(s fsys.State) string {
 	}
 	return locales.T("statepill.existing")
 }
-
-// StatePill tags a file with its state.
-func StatePill(s fsys.State) giode.Element { return Tag(StateLabel(s), StateColor(s)) }

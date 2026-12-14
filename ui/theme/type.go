@@ -3,7 +3,7 @@ package theme
 import (
 	"gioui.org/unit"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // The type scale. Each returns a fresh Styles so callers can extend it

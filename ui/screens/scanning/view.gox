@@ -1,0 +1,6 @@
+package scanning
+
+import "github.com/xmhrnx/giode/v2"
+
+// View lays out the screen.
+func (s *Scanning) View() giode.Element { return s.view }

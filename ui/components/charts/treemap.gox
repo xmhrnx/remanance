@@ -1,0 +1,29 @@
+package charts
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/engine/recovery"
+	"github.com/xmhrnx/remanance/engine/space"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+// View draws cur, with selected outlined.
+func (t *Treemap) View(cur, selected *space.Node) giode.Element {
+	return <raw fn={t.draw(cur, selected)} />
+}
+
+func (t *mapTile) pressable() *giode.PressableElement {
+	return <pressable content={t.content} onClick={t.click} />
+}
+
+func (t *mapTile) content(state giode.PressState) giode.Element {
+	return <box style={{Width: "fill", Height: "fill", Overflow: "hidden", BorderRadius: theme.RadiusSmall / 2}}>
+		       <box style={{Position: "absolute", Width: "fill", Height: "fill"}}>
+			       <raw fn={t.draw(state)} />
+		       </box>
+		       <stack style={{Padding: "3 6 0"}}>
+			       <text style={{FontSize: 12, FontWeight: "semibold", Color: "theme.text", MaxLines: 1, TextOverflow: "ellipsis"}}>{t.node.Name}</text>
+			       <text style={{FontSize: 11, Color: "theme.text/0.7", MaxLines: 1}}>{recovery.FormatBytes(t.node.Size)}</text>
+		       </stack>
+	       </box>
+}

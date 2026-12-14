@@ -1,0 +1,39 @@
+package rename
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/ui/components"
+)
+
+// View shows the folder chooser or the editor for the selected folder.
+func (r *Rename) View() giode.Element {
+	st := &r.m.Rename
+	compact := giode.Compact()
+	return <stack style={{Width: "fill", Height: "fill"}}>
+		       <visible if={st.Dir == ""}>{r.intro}</visible>
+		       <visible if={st.Dir != ""}>
+			       <r.toolbar />
+			       <visible if={st.Done != ""}>
+				       <components.Banner props={"check", "theme.success", st.Done, nil} />
+			       </visible>
+			       <visible if={st.Err != nil}>
+				       <components.Banner props={"alert", "theme.danger", st.Err.Error(), nil} />
+			       </visible>
+			       <visible if={compact}>
+				       <box style={{Width: "fill", Height: 300, BorderWidth: 1, BorderColor: "theme.border"}}>{r.rules}</box>
+				       <columnLabels />
+				       <r.preview />
+			       </visible>
+			       <visible if={!compact}>
+				       <row style={{Width: "fill", FlexGrow: 1, Wrap: "nowrap"}}>
+					       <box style={{Width: 360, Height: "fill", Background: "theme.surface", BorderWidth: 1, BorderColor: "theme.border"}}>{r.rules}</box>
+					       <stack style={{FlexGrow: 1, Height: "fill"}}>
+						       <columnLabels />
+						       <r.preview />
+					       </stack>
+				       </row>
+			       </visible>
+			       <r.footer />
+		       </visible>
+	       </stack>
+}

@@ -1,7 +1,7 @@
 package components
 
 import (
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 	"github.com/xmhrnx/remanance/ui/theme"
 )
 
@@ -18,9 +18,4 @@ func CardStyles() giode.Styles {
 		Gap:           theme.S3,
 		BoxShadow:     giode.BoxShadow{Y: 8, Blur: 24, Color: "#00000038"},
 	}
-}
-
-// Card is a panel holding children in a column.
-func Card(st giode.Styles, children ...giode.Element) giode.Element {
-	return giode.Box(CardStyles().With(st), children...)
 }

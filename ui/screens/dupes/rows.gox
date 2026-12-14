@@ -1,0 +1,70 @@
+package dupes
+
+import (
+	"path/filepath"
+
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/engine/dupes"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/components"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+func (d *Dupes) row(i int) giode.Element {
+	rows := d.visible()
+	if i >= len(rows) {
+		return <box />
+	}
+	r := rows[i]
+	g := d.m.Dupes.Groups[r.group]
+	if r.file < 0 {
+		return <d.header props={g} />
+	}
+	f := g.Files[r.file]
+	return <components.KeyedPressable props={"dupe-row", f.Path} content={d.rowContent(g, f)} onClick={d.toggle(g, f.Path)} label={filepath.Base(f.Path)} />
+}
+
+func (d *Dupes) rowContent(g dupes.Group, f dupes.File) func(giode.PressState) giode.Element {
+	return func(s giode.PressState) giode.Element {
+		return <d.fileRow props={g, f, s} />
+	}
+}
+
+func (d *Dupes) fileRow(g dupes.Group, f dupes.File, s giode.PressState) giode.Element {
+	checked := d.m.Dupes.Remove[f.Path]
+	bg := "theme.surface"
+	switch {
+	case checked:
+		bg = giode.Mix("theme.danger", "theme.surface", 0.07)
+	case s.Hovered:
+		bg = theme.Raised()
+	}
+	preview := g.Kind != dupes.SimilarVideo && isPicture(f.Path)
+	return <row style={{Width: "fill", Height: dupeRowHeight - 4, Gap: theme.S3, Align: "center", Wrap: "nowrap",
+		       Padding: giode.SymmetricInset(theme.S3, 0), Background: bg, BorderRadius: theme.RadiusSmall, BorderWidth: 1, BorderColor: theme.Hairline()}}>
+		       <components.CheckMark props={checked, s.Hovered} />
+		       <visible if={preview}>
+			       <d.thumbs.View props={f.Path, 48} />
+		       </visible>
+		       <visible if={!preview}>
+			       <box style={{Width: 48, Height: 48, BorderRadius: theme.RadiusSmall, Background: theme.Sunken(), Align: "center", Justify: "center"}}>
+				       <components.FileIconNamed props={f.Path, 22} />
+			       </box>
+		       </visible>
+		       <stack style={{FlexGrow: 1, Gap: 3}}>
+			       <text style={theme.Body().With(giode.Styles{FontSize: 13, FontWeight: giode.FontWeightMedium, MaxLines: 1, TextOverflow: giode.TextOverflowEllipsis})}>{filepath.Base(f.Path)}</text>
+			       <text style={theme.Caption().With(giode.Styles{FontSize: 11.5, MaxLines: 1, TextOverflow: giode.TextOverflowEllipsis})}>{filepath.Dir(f.Path)}</text>
+		       </stack>
+		       <row style={{Gap: theme.S2, Align: "center", Wrap: "nowrap"}}>
+			       <visible if={f.Keep}>
+				       <components.Tag props={locales.T("dupes.suggested_to_keep"), "theme.success"} />
+			       </visible>
+			       <visible if={checked}>
+				       <components.Tag props={locales.T("dupes.will_be_removed"), "theme.danger"} />
+			       </visible>
+		       </row>
+		       <box style={{Width: 190}}>
+			       <text style={theme.Caption().With(giode.Styles{TextAlign: giode.TextAlignEnd, MaxLines: 1})}>{fileFacts(f)}</text>
+		       </box>
+	       </row>
+}

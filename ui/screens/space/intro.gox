@@ -1,0 +1,19 @@
+package space
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/components"
+	"github.com/xmhrnx/remanance/ui/screens/shared"
+)
+
+func (s *Space) introView() giode.Element {
+	compact, err := giode.Compact(), s.m.Space.Err
+	return <shared.Page props={compact}>
+		       <shared.ToolHeader props={"chart", locales.T("space.see_what_fills_your_drive"), locales.T("space.measure_a_drive_or_folder_to")} />
+		       <visible if={err != nil}>
+			       <components.Banner props={"alert", "theme.danger", err.Error(), nil} />
+		       </visible>
+		       <s.chooser.View props={compact} />
+	       </shared.Page>
+}

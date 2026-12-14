@@ -68,10 +68,21 @@ func (m *Model) OpenReader(r io.ReaderAt, size int64, name string) {
 }
 
 func (m *Model) use(dev disk.Device) {
-	m.Close()
+	m.closeSource()
 	m.OpenErr = nil
 	m.Dev = dev
 	m.Source = dev.Info()
+}
+
+// Only recovery and scanning depend on the current source. Jobs in the
+// other tools can keep running when a different drive is opened.
+func (m *Model) closeSource() {
+	m.CancelScan()
+	m.CancelRecover()
+	if m.Dev != nil {
+		m.Dev.Close()
+		m.Dev = nil
+	}
 }
 
 // SourceName is what to call the drive or files being scanned.

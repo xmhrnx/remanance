@@ -1,0 +1,17 @@
+package results
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/locales"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+func (r *Results) sidebar() giode.Element {
+	return <stack style={{Width: 264, Height: "fill", Background: "theme.surface", BorderWidth: 1, BorderColor: "theme.border",
+		       Padding: giode.Inset{Top: theme.S3, Left: theme.S2, Right: theme.S1}, Gap: theme.S2}}>
+		       <box style={{Padding: giode.SymmetricInset(theme.S2, theme.S1)}}>
+			       <text style={theme.Overline()}>{locales.T("results.found")}</text>
+		       </box>
+		       <box style={{Width: "fill", FlexGrow: 1}}>{r.tree}</box>
+	       </stack>
+}

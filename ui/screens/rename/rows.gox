@@ -1,0 +1,55 @@
+package rename
+
+import (
+	"path/filepath"
+
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/ui/components"
+	"github.com/xmhrnx/remanance/ui/icons"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+func (r *Rename) row(i int) giode.Element {
+	plan := r.m.Rename.Plan
+	if i < 0 || i >= len(plan) {
+		return <box />
+	}
+	row := fileRow{screen: r, change: plan[i]}
+	return <components.KeyedPressable
+		       props={"rename-row", row.change.Path}
+		       content={row.content}
+		       onClick={row.toggle}
+		       label={filepath.Base(row.change.Path)}
+	       />
+}
+
+func (row fileRow) content(s giode.PressState) giode.Element {
+	c := row.change
+	bg := "transparent"
+	if s.Hovered {
+		bg = theme.Raised()
+	}
+	newStyle := theme.Body().With(giode.Styles{FontSize: 13, MaxLines: 1, TextOverflow: giode.TextOverflowEllipsis})
+	switch {
+	case c.Problem != "":
+		newStyle.Color = "theme.danger"
+	case c.Same():
+		newStyle.Color = "theme.muted"
+	default:
+		newStyle.Color, newStyle.FontWeight = "theme.text", giode.FontWeightMedium
+	}
+	return <row style={{Width: "fill", Height: renameRowHeight, Gap: theme.S3, Align: "center", Wrap: "nowrap",
+		       Padding: giode.SymmetricInset(theme.S3, 0), Background: bg, BorderRadius: theme.RadiusSmall}}>
+		       <components.CheckMark props={!row.screen.m.Rename.Skip[c.Path], s.Hovered} />
+		       <box style={{FlexGrow: 1}}>
+			       <text style={theme.Secondary().With(giode.Styles{FontSize: 13, MaxLines: 1, TextOverflow: giode.TextOverflowEllipsis})}>{row.oldName()}</text>
+		       </box>
+		       <icons.Icon props={"arrow-right", 14, "theme.muted"} />
+		       <stack style={{FlexGrow: 1, Gap: 1}}>
+			       <text style={newStyle}>{c.New}</text>
+			       <visible if={c.Problem != ""}>
+				       <text style={theme.Caption().With(giode.Styles{FontSize: 11, Color: "theme.danger", MaxLines: 1})}>{c.Problem}</text>
+			       </visible>
+		       </stack>
+	       </row>
+}

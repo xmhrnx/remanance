@@ -1,0 +1,26 @@
+package components
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/ui/icons"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+// EmptyState fills a pane that has nothing to show, saying why and what
+// to do about it.
+func EmptyState(icon, title, message string, action giode.Element) giode.Element {
+	return <stack style={{Width: "fill", Height: "fill", Align: "center", Justify: "center", Gap: theme.S3,
+		       Padding: giode.UniformInset(theme.S6)}}>
+		       <box style={{Width: 56, Height: 56, BorderRadius: 28, Align: "center", Justify: "center",
+			       Background: giode.Mix("theme.primary", "theme.surface", 0.12)}}>
+			       <icons.Icon props={icon, 26, "theme.primary"} />
+		       </box>
+		       <text style={theme.Heading().With(giode.Styles{TextAlign: giode.TextAlignCenter})}>{title}</text>
+		       <box style={{MaxWidth: 380}}>
+			       <text style={theme.Secondary().With(giode.Styles{TextAlign: giode.TextAlignCenter})}>{message}</text>
+		       </box>
+		       <visible if={action != nil}>
+			       <box style={{Padding: giode.Inset{Top: theme.S2}}}>{action}</box>
+		       </visible>
+	       </stack>
+}

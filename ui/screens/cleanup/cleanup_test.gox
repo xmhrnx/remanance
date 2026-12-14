@@ -1,0 +1,36 @@
+package cleanup
+
+import (
+	"testing"
+
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/engine/cleanup"
+	"github.com/xmhrnx/remanance/ui/model"
+)
+
+func TestCleanupSelection(t *testing.T) {
+	m := model.New(nil)
+	items := []cleanup.Item{{Path: "cache", Kind: cleanup.Caches, Size: 128}}
+	group := cleanup.Group{Kind: cleanup.Caches, Items: items}
+	m.Clean = model.CleanState{Looked: true, Groups: []cleanup.Group{group}, Checked: map[string]bool{}}
+	c := <NewCleanup props={m} />
+	c.View()
+	if !c.clean.IsDisabled() {
+		t.Fatal("nothing checked should disable cleanup")
+	}
+	g := groupRow{screen: c, group: group}
+	row, ok := g.items()[0].(*giode.PressableElement)
+	if !ok {
+		t.Fatal("expected selectable item")
+	}
+	row.Click()
+	c.View()
+	if c.clean.IsDisabled() || !m.Clean.Checked["cache"] {
+		t.Fatal("checking an item should enable cleanup")
+	}
+	m.Clean.Cleaning = true
+	c.View()
+	if !c.clean.IsDisabled() || !c.again.IsDisabled() {
+		t.Fatal("cleaning should block starting a second job")
+	}
+}

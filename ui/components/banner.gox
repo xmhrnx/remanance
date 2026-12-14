@@ -1,0 +1,25 @@
+package components
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/remanance/ui/icons"
+	"github.com/xmhrnx/remanance/ui/theme"
+)
+
+// Banner is a message on a wash of color with an optional action after
+// it: a warning above the drive list, a note on a file.
+func Banner(icon, color, message string, action giode.Element) giode.Element {
+	return <row style={{
+		       Width: "fill", Gap: theme.S3, Align: "center", Wrap: "nowrap",
+		       Padding: giode.SymmetricInset(theme.S4, theme.S3), BorderRadius: theme.Radius,
+		       Background: giode.Mix(color, "theme.surface", 0.10), BorderWidth: 1, BorderColor: giode.Mix(color, "theme.surface", 0.28),
+	       }}>
+		       <box style={{Padding: giode.Inset{Top: 1}}}>
+			       <icons.Icon props={icon, 16, color} />
+		       </box>
+		       <box style={{FlexGrow: 1}}>
+			       <text style={theme.Body().With(giode.Styles{FontSize: 13})}>{message}</text>
+		       </box>
+		       <visible if={action != nil}>action</visible>
+	       </row>
+}
