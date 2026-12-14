@@ -2,6 +2,7 @@ package recovery
 
 import (
 	"context"
+	"errors"
 	"io"
 
 	"github.com/xmhrnx/remanance/engine/fsys"
@@ -16,29 +17,43 @@ func copyEntry(ctx context.Context, dev io.ReaderAt, e *fsys.Entry, sink Sink, r
 	if err != nil {
 		return 0, err
 	}
+	done, err := copyData(ctx, r, w, e.Size, buf, step)
+	if closeErr := w.Close(); closeErr != nil {
+		err = errors.Join(err, closeErr)
+	}
+	// Only remove an empty output we created. On a failed Create the
+	// destination may belong to another writer.
+	if err != nil && done == 0 {
+		sink.Remove(rel)
+	}
+	return done, err
+}
+
+func copyData(ctx context.Context, r io.ReaderAt, w io.Writer, size int64, buf []byte, step func(int64)) (int64, error) {
 	var done int64
-	for done < e.Size {
-		if ctx.Err() != nil {
-			w.Close()
-			return done, ctx.Err()
+	for done < size {
+		if err := ctx.Err(); err != nil {
+			return done, err
 		}
-		n := min(int64(len(buf)), e.Size-done)
+		n := min(int64(len(buf)), size-done)
 		m, rerr := r.ReadAt(buf[:n], done)
 		if m > 0 {
-			if _, werr := w.Write(buf[:m]); werr != nil {
-				w.Close()
-				return done, werr
+			written, err := w.Write(buf[:m])
+			done += int64(written)
+			step(int64(written))
+			if err != nil {
+				return done, err
 			}
-			done += int64(m)
-			step(int64(m))
+			if written != m {
+				return done, io.ErrShortWrite
+			}
 		}
 		if rerr != nil && rerr != io.EOF {
-			w.Close()
 			return done, rerr
 		}
-		if m == 0 {
-			break
+		if int64(m) != n {
+			return done, io.ErrUnexpectedEOF
 		}
 	}
-	return done, w.Close()
+	return done, nil
 }

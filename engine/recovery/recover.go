@@ -4,23 +4,10 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"sort"
 	"time"
 
 	"github.com/xmhrnx/remanance/engine/disk"
-	"github.com/xmhrnx/remanance/engine/fsys"
 )
-
-// Item is a file or folder to recover, with the folder it goes under.
-type Item struct {
-	Entry *fsys.Entry
-	// Base is the path the entry's own path is made relative to; files
-	// under it keep their folders. "" places the entry at the top.
-	Base string
-	// Prefix goes in front of the destination path, such as the volume's
-	// name when several are recovered at once.
-	Prefix string
-}
 
 // Options control a recovery.
 type Options struct {
@@ -59,40 +46,11 @@ type Report struct {
 	Duration  time.Duration
 }
 
-type job struct {
-	e   *fsys.Entry
-	rel string
-}
-
 // Recover copies items from dev into sink. Folders are recovered with
 // everything under them.
 func Recover(ctx context.Context, dev io.ReaderAt, items []Item, sink Sink, opts Options, progress func(Progress)) (*Report, error) {
 	started := time.Now()
-	var jobs []job
-	seen := map[*fsys.Entry]bool{}
-	for _, it := range items {
-		it.Entry.Walk(func(e *fsys.Entry) bool {
-			if e.IsDir || seen[e] {
-				return true
-			}
-			seen[e] = true
-			rel := SafeName(e.Name)
-			if opts.KeepFolders {
-				rel = relPath(e, it)
-			}
-			if it.Prefix != "" {
-				rel = SafeName(it.Prefix) + "/" + rel
-			}
-			jobs = append(jobs, job{e: e, rel: rel})
-			return true
-		})
-	}
-	sort.SliceStable(jobs, func(i, j int) bool { return jobs[i].rel < jobs[j].rel })
-
-	var total int64
-	for _, j := range jobs {
-		total += j.e.Size
-	}
+	jobs, total := planJobs(items, opts)
 	rep := &Report{Location: sink.Location()}
 	p := Progress{Total: total, TotalFiles: len(jobs)}
 	buf := make([]byte, 1<<20)
@@ -114,8 +72,6 @@ func Recover(ctx context.Context, dev io.ReaderAt, items []Item, sink Sink, opts
 		})
 		out.Err = err
 		if err != nil && n == 0 {
-			// Nothing of it was read: leave no empty file behind.
-			sink.Remove(rel)
 			out.Dest = ""
 		}
 		if disk.IsGone(err) {
