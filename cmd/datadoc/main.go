@@ -3,6 +3,7 @@
 package main
 
 import (
+	"github.com/xmhrnx/remanance/internal/selfupdate"
 	"image"
 	"log"
 	"os"
@@ -57,6 +58,7 @@ func main() {
 			log.Print(err)
 		}
 	}
+	defer selfupdate.Config().Start().Stop()
 	if err := app.Run(s.View); err != nil {
 		log.Fatal(err)
 	}

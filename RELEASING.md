@@ -212,8 +212,8 @@ Free, open-source data recovery: deleted files, formatted drives and lost partit
 > Duplicates (exact copies and similar photos) and Rename (many files from
 > a pattern, with undo).
 >
-> Nothing leaves your device: no account, no ads, no tracking, no internet
-> connection. DataDoc is free and open source under the Apache License 2.0.
+> Files stay on your device. DataDoc contacts GitHub for updates.
+> DataDoc is free and open source under the Apache License 2.0.
 
 Platform paragraph to append:
 

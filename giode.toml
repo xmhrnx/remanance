@@ -28,7 +28,7 @@ icon_background = "assets/icon/android-background.png"
 icon_monochrome = "assets/icon/android-monochrome.png"
 # Recovered files go to Download/DataDoc; Android 10 needs the legacy
 # storage flag to write there by path.
-permissions = ["storage"]
+permissions = ["network", "storage"]
 # Scans and recoveries keep going when the app leaves the screen, in
 # giode's foreground service, with a notification that brings it back.
 keep_alive = true
