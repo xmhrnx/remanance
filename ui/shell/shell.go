@@ -2,6 +2,7 @@
 package shell
 
 import (
+	"github.com/xmhrnx/remanance/internal/selfupdate"
 	"runtime"
 
 	"github.com/xmhrnx/giode/v2"
@@ -63,6 +64,12 @@ func (s *Shell) selectTool(tool model.Tool) func(giode.ClickEvent) {
 // Defer building the page until the responsive layout has chosen a breakpoint.
 func (s *Shell) page() func() giode.Element {
 	switch s.m.Tool {
+	case model.ToolSettings:
+		return func() giode.Element {
+			return giode.Stack(giode.Styles{Width: -1, Gap: 16, Padding: giode.UniformInset(18)},
+				giode.Text("Settings", giode.Styles{FontSize: 22, FontWeight: giode.FontWeightSemiBold}),
+				selfupdate.Updates.Panel())
+		}
 	case model.ToolSpace:
 		return s.space.View
 	case model.ToolClean:

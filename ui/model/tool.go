@@ -11,6 +11,7 @@ const (
 	ToolClean
 	ToolDupes
 	ToolRename
+	ToolSettings
 )
 
 // ToolInfo is how a tool is shown in the navigation.
@@ -28,4 +29,5 @@ var Tools = []ToolInfo{
 	{ToolClean, locales.T("tool.clean_up"), locales.T("tool.clean"), "broom"},
 	{ToolDupes, locales.T("tool.duplicates"), locales.T("tool.duplicates"), "copy"},
 	{ToolRename, locales.T("tool.rename"), locales.T("tool.rename"), "rename"},
+	{ToolSettings, "Settings", "Settings", "settings"},
 }

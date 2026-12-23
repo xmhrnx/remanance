@@ -69,7 +69,11 @@ func TestNavigation(t *testing.T) {
 				}
 				clicker.Click()
 				nodes = frame()
-				requireNode(t, nodes, giode.SemanticText, locales.T(headings[tool.Tool]))
+				if tool.Tool == model.ToolSettings {
+					requireNode(t, nodes, giode.SemanticButton, "Check for updates")
+				} else {
+					requireNode(t, nodes, giode.SemanticText, locales.T(headings[tool.Tool]))
+				}
 			}
 
 			m.Tool, m.Screen, m.Mode = model.ToolRecover, model.ScreenScan, scan.Deep

@@ -4,7 +4,8 @@ go 1.26.6
 
 require (
 	gioui.org v0.10.2
-	github.com/xmhrnx/giode/autoupdate v0.0.0-20261222191039-7c8752d5f83e
+	github.com/xmhrnx/giode/autoupdate v0.0.0-20261223095212-03ffe4796b3d
+	github.com/xmhrnx/giode/autoupdate/controls v0.0.0-20261223100111-da501afec5fa
 	github.com/xmhrnx/giode/v2 v2.0.23-alpha.1
 	golang.org/x/image v0.47.0
 	golang.org/x/sys v0.49.0
